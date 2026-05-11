@@ -1,0 +1,912 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import styles from "./Tickets.module.css";
+import { MdCalendarToday, MdAdd, MdRemove, MdKeyboardArrowDown, MdClose, MdPrint } from "react-icons/md";
+
+const rides = [
+  {
+    id: 1,
+    type: "park",
+    subtype: "single",
+    title: "Single Day Pass",
+    adultPrice: 500,
+    childPrice: 400,
+    image:
+      "https://res.cloudinary.com/dkzkxte95/image/upload/v1777015033/passimage_iexuzy.webp",
+    description: "Individual entry for adults & children.",
+  },
+  {
+    id: 2,
+    title: "Single Day Outing",
+    type: "park",
+    subtype: "group",
+    adultPrice: 450,
+    childPrice: 200,
+    image:
+      "https://res.cloudinary.com/dkzkxte95/image/upload/v1777015035/picnic_2_rzrzc6.webp",
+    description: "Max 30 people allowed.",
+  },
+];
+
+const MAX_GROUP = 30;
+
+const formatDate = (date) => {
+  if (!date) return "Select date";
+  return new Date(date)
+    .toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    })
+    .toUpperCase();
+};
+
+export default function Tickets() {
+  const [loading, setLoading] = useState(true);
+  const [dates, setDates] = useState({});
+  const [adultQty, setAdultQty] = useState({});
+  const [childQty, setChildQty] = useState({});
+  const [bookings, setBookings] = useState([]);
+  const [message, setMessage] = useState("");
+  const [confirmRequest, setConfirmRequest] = useState(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    selectedRides: {},
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [ticketToPrint, setTicketToPrint] = useState(null);
+
+  const dateRefs = useRef({});
+  const today = new Date().toISOString().split("T")[0];
+
+  useEffect(() => {
+    setLoading(false);
+  }, []);
+
+  const openCalendar = (id) => {
+    const input = dateRefs.current[id];
+    if (!input) return;
+    if (input.showPicker) {
+      input.showPicker();
+    } else {
+      input.focus();
+      input.click();
+    }
+  };
+
+  const handleDateChange = (id, value) => {
+    setDates((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const getDefaultAdults = (subtype) => {
+    if (subtype === "group") return 1;
+    if (subtype === "family") return 4;
+    return 1;
+  };
+
+  const increaseAdult = (id, subtype) => {
+    const adults = adultQty[id] || getDefaultAdults(subtype);
+    const children = childQty[id] || 0;
+    if (subtype === "group" && adults + children >= MAX_GROUP) return;
+    setAdultQty((prev) => ({ ...prev, [id]: adults + 1 }));
+  };
+
+  const decreaseAdult = (id, subtype) => {
+    const current = adultQty[id] || getDefaultAdults(subtype);
+    const min = getDefaultAdults(subtype);
+    if (current <= min) return;
+    setAdultQty((prev) => ({ ...prev, [id]: current - 1 }));
+  };
+
+  const increaseChild = (id, subtype) => {
+    const adults = adultQty[id] || getDefaultAdults(subtype);
+    const children = childQty[id] || 0;
+    if (subtype === "group" && adults + children >= MAX_GROUP) return;
+    setChildQty((prev) => ({ ...prev, [id]: children + 1 }));
+  };
+
+  const decreaseChild = (id) => {
+    const current = childQty[id] || 0;
+    if (current === 0) return;
+    setChildQty((prev) => ({ ...prev, [id]: current - 1 }));
+  };
+
+  const getBookingData = (ride) => {
+    const date = dates[ride.id];
+    const adults = adultQty[ride.id] || getDefaultAdults(ride.subtype);
+    const children = childQty[ride.id] || 0;
+    const min = ride.subtype === "group" ? 1 : ride.subtype === "family" ? 4 : 1;
+    const totalPeople = adults + children;
+
+    return { ride, date, adults, children, min, totalPeople };
+  };
+
+  const openConfirmModal = (ride) => {
+    const { date, totalPeople, min } = getBookingData(ride);
+
+    if (!date) {
+      setMessage("Please choose a booking date before booking.");
+      return;
+    }
+
+    if (totalPeople < min) {
+      setMessage(`Minimum ${min} people required for this ticket.`);
+      return;
+    }
+
+    setConfirmRequest(getBookingData(ride));
+  };
+
+  const confirmBooking = async () => {
+    if (!confirmRequest) return;
+
+    if (confirmRequest.type === "form") {
+      const { formData, cartItems, totalAmount } = confirmRequest;
+      setIsSubmitting(true);
+
+      try {
+        const response = await fetch("https://aquamarina-backend-ayfs.onrender.com/book-ticket", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            form: {
+              name: formData.name,
+              email: formData.email,
+              phone: formData.phone,
+            },
+            cartItems,
+            amount: totalAmount,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to save booking.");
+        }
+
+        // Generate a unique booking ID
+        const bookingId = `AM${Date.now().toString().slice(-6)}${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+        
+        setBookings((prev) => [data.booking, ...prev]);
+        setMessage(data.message || "Booking submitted successfully!");
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          selectedRides: {},
+        });
+        // Set ticket for printing
+        setTicketToPrint({
+          bookingId: bookingId,
+          customer: {
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+          },
+          cartItems: cartItems,
+          totalAmount: totalAmount,
+          bookingDate: new Date().toISOString(),
+        });
+      } catch (error) {
+        setMessage(error.message || "Unable to save booking.");
+      } finally {
+        setIsSubmitting(false);
+        setConfirmRequest(null);
+      }
+    } else {
+      const { ride, date, adults, children, totalPeople } = confirmRequest;
+      
+      // Generate a unique booking ID
+      const bookingId = `AM${Date.now().toString().slice(-6)}${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      
+      // Convert to cart item format for consistent display
+      const cartItem = {
+        id: ride.id,
+        type: ride.type,
+        subtype: ride.subtype,
+        title: ride.title,
+        price: ride.adultPrice,
+        childPrice: ride.childPrice,
+        image: ride.image,
+        description: ride.description,
+        adults: adults,
+        children: children,
+        quantity: totalPeople,
+        date: date,
+        total: adults * ride.adultPrice + children * ride.childPrice,
+      };
+      
+      const totalAmount = adults * ride.adultPrice + children * ride.childPrice;
+      
+      const booking = {
+        id: ride.id,
+        title: ride.title,
+        date,
+        adults,
+        children,
+        totalPeople,
+        pricePerAdult: ride.adultPrice,
+        pricePerChild: ride.childPrice,
+        amount: totalAmount,
+      };
+
+      setBookings((prev) => [booking, ...prev]);
+      setMessage(`Booked ${ride.title} for ${formatDate(date)}.`);
+      
+      // Set ticket for printing
+      setTicketToPrint({
+        bookingId: bookingId,
+        customer: {
+          name: "Walk-in Customer",
+          email: "N/A",
+          phone: "N/A",
+        },
+        cartItems: [cartItem],
+        totalAmount: totalAmount,
+        bookingDate: new Date().toISOString(),
+      });
+      
+      setAdultQty((prev) => ({ ...prev, [ride.id]: getDefaultAdults(ride.subtype) }));
+      setChildQty((prev) => ({ ...prev, [ride.id]: 0 }));
+      setDates((prev) => ({ ...prev, [ride.id]: date }));
+      setConfirmRequest(null);
+    }
+  };
+
+  const handleFormChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const toggleRideSelection = (rideId) => {
+    setFormData((prev) => {
+      const selectedRides = { ...prev.selectedRides };
+      if (selectedRides[rideId]) {
+        delete selectedRides[rideId];
+      } else {
+        selectedRides[rideId] = { adults: 1, children: 0, date: today };
+      }
+      return { ...prev, selectedRides };
+    });
+  };
+
+  const updateRideQuantity = (rideId, type, delta) => {
+    setFormData((prev) => {
+      const selectedRides = { ...prev.selectedRides };
+      if (selectedRides[rideId]) {
+        const current = selectedRides[rideId][type] || 0;
+        const newValue = Math.max(0, current + delta);
+        selectedRides[rideId] = { ...selectedRides[rideId], [type]: newValue };
+      }
+      return { ...prev, selectedRides };
+    });
+  };
+
+  const updateRideDate = (rideId, value) => {
+    setFormData((prev) => {
+      const selectedRides = { ...prev.selectedRides };
+      if (selectedRides[rideId]) {
+        selectedRides[rideId] = { ...selectedRides[rideId], date: value };
+      }
+      return { ...prev, selectedRides };
+    });
+  };
+
+  const calculateTotalAmount = () => {
+    let total = 0;
+    Object.entries(formData.selectedRides).forEach(([rideId, quantities]) => {
+      const ride = rides.find((r) => r.id === parseInt(rideId));
+      if (ride) {
+        total += (quantities.adults || 0) * ride.adultPrice + (quantities.children || 0) * ride.childPrice;
+      }
+    });
+    return total;
+  };
+
+  const handlePrintTicket = () => {
+    if (!ticketToPrint) return;
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+
+    const ticketHTML = `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Aqua Marina Ticket</title>
+        <style>
+          @page { margin: 0; }
+          html, body { margin: 0; padding: 0; }
+          body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #fff; color: #111; }
+          .receipt { width: 280px; max-width: 100%; padding: 12px; margin: 0 auto; }
+          .receipt-header { text-align: center; margin-bottom: 10px; }
+          .receipt-header h1 { font-size: 18px; margin: 0; letter-spacing: 0.04em; }
+          .divider { border-top: 1px dashed #bbb; margin: 10px 0; }
+          .row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin: 6px 0; }
+          .label { color: #555; }
+          .value { font-weight: 700; }
+          .ticket-id { font-size: 14px; font-weight: 800; text-align: center; margin: 6px 0; }
+          .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #888; margin: 10px 0 6px; }
+          .item-block { margin-bottom: 8px; padding: 8px; background: #f6f6f6; border-radius: 8px; }
+          .item-title { font-size: 13px; margin: 0 0 4px; font-weight: 700; }
+          .item-meta { font-size: 11px; color: #555; margin-bottom: 4px; }
+          .summary { margin-top: 10px; padding: 8px; background: #f1f5f9; border-radius: 8px; }
+          .summary .total-label { font-size: 11px; color: #555; }
+          .summary .total-value { font-size: 18px; font-weight: 800; margin-top: 4px; }
+          @media print {
+            body { padding: 0; }
+            .receipt { box-shadow: none; margin: 0; padding: 8px; }
+            .item-block { padding: 6px; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="receipt">
+          <div class="receipt-header">
+            <h1>AQUA MARINA</h1>
+          </div>
+          <div class="divider"></div>
+
+          <div class="row">
+            <span class="label">Booking ID</span>
+            <span class="value">${ticketToPrint.bookingId}</span>
+          </div>
+
+          <div class="row">
+            <span class="label">Name</span>
+            <span class="value">${ticketToPrint.customer.name}</span>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-title">Tickets</div>
+          ${ticketToPrint.cartItems.map(item => `
+            <div class="item-block">
+              <div class="item-title">${item.title}</div>
+              <div class="item-meta">Date: ${new Date(item.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
+              <div class="row">
+                <span class="label">${item.adults} adult${item.adults === 1 ? '' : 's'}</span>
+                <span class="value">₹${item.price}</span>
+              </div>
+              ${item.children > 0 ? `
+                <div class="row">
+                  <span class="label">${item.children} child${item.children === 1 ? '' : 'ren'}</span>
+                  <span class="value">₹${item.childPrice}</span>
+                </div>
+              ` : ''}
+              <div class="divider"></div>
+              <div class="row">
+                <span class="label">Amount</span>
+                <span class="value">₹${(item.adults * item.price) + (item.children * item.childPrice)}</span>
+              </div>
+            </div>
+          `).join('')}
+
+          <div class="summary">
+            <div class="total-label">Total</div>
+            <div class="total-value">₹${ticketToPrint.totalAmount}</div>
+          </div>
+        </div>
+        <script>
+          window.onload = function() {
+            window.print();
+          };
+        </script>
+      </body>
+      </html>
+    `;
+
+    printWindow.document.write(ticketHTML);
+    printWindow.document.close();
+  };
+
+  const closePrintModal = () => {
+    setTicketToPrint(null);
+  };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    const { name, email, phone, selectedRides } = formData;
+
+    if (!name || !email || !phone) {
+      setMessage("Please fill in all required fields.");
+      return;
+    }
+
+    if (Object.keys(selectedRides).length === 0) {
+      setMessage("Please select at least one ride.");
+      return;
+    }
+
+    // Check if any selected ride has zero total people or missing date
+    const hasInvalidSelection = Object.values(selectedRides).some(
+      (quantities) =>
+        ((quantities.adults || 0) + (quantities.children || 0)) === 0 || !quantities.date
+    );
+
+    if (hasInvalidSelection) {
+      setMessage("Please ensure each selected ride has a date and at least one person.");
+      return;
+    }
+
+    setConfirmRequest({
+      type: "form",
+      formData,
+      totalAmount: calculateTotalAmount(),
+      cartItems: Object.entries(selectedRides).map(([rideId, quantities]) => {
+        const ride = rides.find((r) => r.id === parseInt(rideId));
+        const total = (quantities.adults || 0) * ride.adultPrice + (quantities.children || 0) * ride.childPrice;
+        return {
+          id: ride.id,
+          type: ride.type,
+          subtype: ride.subtype,
+          title: ride.title,
+          price: ride.adultPrice,
+          childPrice: ride.childPrice,
+          image: ride.image,
+          description: ride.description,
+          adults: quantities.adults || 0,
+          children: quantities.children || 0,
+          quantity: (quantities.adults || 0) + (quantities.children || 0),
+          date: quantities.date,
+          total,
+        };
+      }),
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.loaderArea}>
+        <div className={styles.loader}>Loading ticket options…</div>
+      </div>
+    );
+  }
+
+  return (
+    <section className={styles.section}>
+      <div className={styles.headerRow}>
+        <div>
+          <h2 className={styles.title}>Park Ticket Booking</h2>
+          <p className={styles.subtitle}>
+            Select a pass, choose a date, and book directly from the dashboard.
+          </p>
+        </div>
+        {message && <div className={styles.toast}>{message}</div>}
+      </div>
+
+      <form className={styles.bookingForm} onSubmit={handleFormSubmit}>
+        <div className={styles.formSection}>
+          <h3 className={styles.sectionTitle}>Customer Details</h3>
+          <div className={styles.formGrid}>
+            <div className={styles.formField}>
+              <label htmlFor="name">Full Name *</label>
+              <input
+                type="text"
+                id="name"
+                value={formData.name}
+                onChange={(e) => handleFormChange("name", e.target.value)}
+                required
+                className={styles.formInput}
+              />
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="email">Email Address *</label>
+              <input
+                type="email"
+                id="email"
+                value={formData.email}
+                onChange={(e) => handleFormChange("email", e.target.value)}
+                required
+                className={styles.formInput}
+              />
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="phone">Phone Number *</label>
+              <input
+                type="tel"
+                id="phone"
+                value={formData.phone}
+                onChange={(e) => handleFormChange("phone", e.target.value)}
+                required
+                className={styles.formInput}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.formSection}>
+          <h3 className={styles.sectionTitle}>Select Tickets</h3>
+          <div className={styles.ridesList}>
+            {rides.map((ride) => {
+              const isSelected = !!formData.selectedRides[ride.id];
+              const quantities = formData.selectedRides[ride.id] || { adults: 0, children: 0 };
+              const rideTotal = (quantities.adults || 0) * ride.adultPrice + (quantities.children || 0) * ride.childPrice;
+
+              return (
+                <div key={ride.id} className={`${styles.rideItem} ${isSelected ? styles.selected : ""}`}>
+                  <div className={styles.rideHeader}>
+                    <div className={styles.rideInfo}>
+                      <img src={ride.image} alt={ride.title} className={styles.rideImage} />
+                      <div>
+                        <h4 className={styles.rideTitle}>{ride.title}</h4>
+                        <p className={styles.rideDesc}>{ride.description}</p>
+                        <p className={styles.ridePrices}>
+                          Adult: ₹{ride.adultPrice} | Child: ₹{ride.childPrice}
+                        </p>
+                      </div>
+                    </div>
+                    <label className={styles.checkboxLabel}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleRideSelection(ride.id)}
+                        className={styles.checkbox}
+                      />
+                      Select
+                    </label>
+                  </div>
+
+                  {isSelected && (
+                    <div className={styles.rideQuantities}>
+                      <div className={styles.quantityRow}>
+                        <span className={styles.quantityLabel}>Adults</span>
+                        <div className={styles.quantityControls}>
+                          <button
+                            type="button"
+                            className={styles.qtyBtn}
+                            onClick={() => updateRideQuantity(ride.id, "adults", -1)}
+                            disabled={quantities.adults <= 0}
+                          >
+                            <MdRemove size={16} />
+                          </button>
+                          <span className={styles.qtyNumber}>{quantities.adults}</span>
+                          <button
+                            type="button"
+                            className={styles.qtyBtn}
+                            onClick={() => updateRideQuantity(ride.id, "adults", 1)}
+                          >
+                            <MdAdd size={16} />
+                          </button>
+                        </div>
+                      </div>
+                      <div className={styles.quantityRow}>
+                        <span className={styles.quantityLabel}>Children</span>
+                        <div className={styles.quantityControls}>
+                          <button
+                            type="button"
+                            className={styles.qtyBtn}
+                            onClick={() => updateRideQuantity(ride.id, "children", -1)}
+                            disabled={quantities.children <= 0}
+                          >
+                            <MdRemove size={16} />
+                          </button>
+                          <span className={styles.qtyNumber}>{quantities.children}</span>
+                          <button
+                            type="button"
+                            className={styles.qtyBtn}
+                            onClick={() => updateRideQuantity(ride.id, "children", 1)}
+                          >
+                            <MdAdd size={16} />
+                          </button>
+                        </div>
+                      </div>
+                      <div className={styles.field}>
+                        <label htmlFor={`ride-date-${ride.id}`}>Date</label>
+                        <input
+                          type="date"
+                          id={`ride-date-${ride.id}`}
+                          className={styles.formInput}
+                          min={today}
+                          value={quantities.date || today}
+                          onChange={(e) => updateRideDate(ride.id, e.target.value)}
+                        />
+                      </div>
+                      <div className={styles.rideTotal}>
+                        Total: ₹{rideTotal}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={styles.formSummary}>
+          <div className={styles.totalAmount}>
+            Total Amount: ₹{calculateTotalAmount()}
+          </div>
+          <button type="submit" className={styles.submitBtn}>
+            Submit Booking
+          </button>
+        </div>
+      </form>
+
+      {confirmRequest && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalDialog}>
+            <button
+              type="button"
+              className={styles.closeBtn}
+              onClick={() => setConfirmRequest(null)}
+            >
+              <MdClose size={18} />
+            </button>
+            <h3 className={styles.modalTitle}>Confirm Booking</h3>
+
+            {confirmRequest.type === "form" ? (
+              <>
+                <p className={styles.modalText}>
+                  Please confirm your booking details for <strong>{confirmRequest.formData.name}</strong>.
+                </p>
+                <div className={styles.modalDetails}>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Name</span>
+                    <span className={styles.modalValue}>{confirmRequest.formData.name}</span>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Email</span>
+                    <span className={styles.modalValue}>{confirmRequest.formData.email}</span>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Phone</span>
+                    <span className={styles.modalValue}>{confirmRequest.formData.phone}</span>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Selected Rides</span>
+                    <span className={styles.modalValue}>{confirmRequest.cartItems.length}</span>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Total Amount</span>
+                    <span className={styles.modalValue}>₹{confirmRequest.totalAmount}</span>
+                  </div>
+                </div>
+                <div className={styles.cartItems}>
+                  {confirmRequest.cartItems.map((item, idx) => (
+                    <div key={idx} className={styles.cartItem}>
+                      <strong>{item.title}</strong>: {item.adults} adults, {item.children} children
+                      <span className={styles.itemPrice}>
+                        ₹{confirmRequest.totalAmount}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className={styles.modalText}>
+                  Are you sure you want to book <strong>{confirmRequest.ride.title}</strong> on <strong>{formatDate(confirmRequest.date)}</strong>?
+                </p>
+                <div className={styles.modalDetails}>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Adults</span>
+                    <span className={styles.modalValue}>{confirmRequest.adults}</span>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Children</span>
+                    <span className={styles.modalValue}>{confirmRequest.children}</span>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Total people</span>
+                    <span className={styles.modalValue}>{confirmRequest.totalPeople}</span>
+                  </div>
+                  <div className={styles.modalRow}>
+                    <span className={styles.modalLabel}>Total price</span>
+                    <span className={styles.modalValue}>
+                      ₹{confirmRequest.adults * confirmRequest.ride.adultPrice + confirmRequest.children * confirmRequest.ride.childPrice}
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
+
+            <div className={styles.modalActions}>
+              <button type="button" className={`${styles.modalBtn} ${styles.modalCancel}`} onClick={() => setConfirmRequest(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={`${styles.modalBtn} ${styles.modalConfirm}`}
+                onClick={confirmBooking}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Confirming..." : "Confirm Booking"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {ticketToPrint && (
+        <div className={styles.modalOverlay}>
+          <div className={`${styles.modalDialog} ${styles.ticketModal}`}>
+            <button
+              type="button"
+              className={styles.closeBtn}
+              onClick={closePrintModal}
+            >
+              <MdClose size={18} />
+            </button>
+
+            {/* Modern Ticket Header */}
+            <div className={styles.ticketCardModern}>
+              <div className={styles.ticketHeaderModern}>
+                <div className={styles.ticketLogo}>
+                  <div className={styles.logoIcon}>
+                    <img src="/AquamarinaLogo.png" alt="Aqua Marina logo" className={styles.logoIconImage} />
+                  </div>
+                  <div className={styles.logoText}>
+                    <h1>AQUA MARINA</h1>
+                    <span>Adventure Park</span>
+                  </div>
+                </div>
+                <div className={styles.ticketBadge}>
+                  <span className={styles.badgeText}>CONFIRMED</span>
+                </div>
+              </div>
+
+            {/* Booking ID Section */}
+            <div className={styles.bookingIdSection}>
+              <div className={styles.bookingIdCard}>
+                <div className={styles.idLabel}>Booking ID</div>
+                <div className={styles.idValue}>{ticketToPrint.bookingId}</div>
+                <div className={styles.idSubtext}>Keep this ID for your records</div>
+              </div>
+            </div>
+
+            {/* Customer & Booking Details */}
+            <div className={styles.detailsGrid}>
+              <div className={styles.detailCard}>
+                <h3 className={styles.cardTitle}>Customer Details</h3>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Name</span>
+                  <span className={styles.detailValue}>{ticketToPrint.customer.name}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Email</span>
+                  <span className={styles.detailValue}>{ticketToPrint.customer.email}</span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Phone</span>
+                  <span className={styles.detailValue}>{ticketToPrint.customer.phone}</span>
+                </div>
+              </div>
+
+              <div className={styles.detailCard}>
+                <h3 className={styles.cardTitle}>Booking Details</h3>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Booked On</span>
+                  <span className={styles.detailValue}>
+                    {new Date(ticketToPrint.bookingDate).toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric'
+                    })}
+                  </span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Time</span>
+                  <span className={styles.detailValue}>
+                    {new Date(ticketToPrint.bookingDate).toLocaleTimeString('en-GB', {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>Status</span>
+                  <span className={`${styles.detailValue} ${styles.statusConfirmed}`}>Confirmed</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Tickets Section */}
+            <div className={styles.ticketsSection}>
+              <h3 className={styles.sectionTitleModern}>Your Tickets</h3>
+              <div className={styles.ticketsList}>
+                {ticketToPrint.cartItems.map((item, idx) => (
+                  <div key={idx} className={styles.ticketCardModern}>
+                    <div className={styles.ticketCardHeader}>
+                      <div className={styles.ticketType}>
+                        <h4>{item.title}</h4>
+                        <span className={styles.ticketCategory}>
+                          {item.type === 'park' ? (item.subtype === 'single' ? 'Single Day Pass' : 'Group Pass') : 'Activity'}
+                        </span>
+                      </div>
+                      <div className={styles.ticketDate}>
+                        {new Date(item.date).toLocaleDateString('en-GB', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric'
+                        })}
+                      </div>
+                    </div>
+
+                    <div className={styles.ticketCardBody}>
+                      <div className={styles.passengerBreakdown}>
+                        <div className={styles.passengerType}>
+                          <span className={styles.passengerLabel}>Adults</span>
+                          <span className={styles.passengerCount}>{item.adults}</span>
+                          <span className={styles.passengerPrice}>₹{item.price}</span>
+                        </div>
+                        {item.children > 0 && (
+                          <div className={styles.passengerType}>
+                            <span className={styles.passengerLabel}>Children</span>
+                            <span className={styles.passengerCount}>{item.children}</span>
+                            <span className={styles.passengerPrice}>₹{item.childPrice}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className={styles.ticketCardFooter}>
+                        <div className={styles.totalPassengers}>
+                          Total: {item.quantity} {item.quantity === 1 ? 'person' : 'people'}
+                        </div>
+                        <div className={styles.ticketPrice}>
+                          ₹{(item.adults * item.price) + (item.children * item.childPrice)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Total Amount */}
+            <div className={styles.totalSection}>
+              <div className={styles.totalCard}>
+                <div className={styles.totalLabel}>Total Amount Paid</div>
+                <div className={styles.totalAmount}>₹{ticketToPrint.totalAmount}</div>
+              </div>
+            </div>
+
+            {/* Important Information */}
+            <div className={styles.infoSection}>
+              <div className={styles.infoCard}>
+                <h4 className={styles.infoTitle}>Important Information</h4>
+                <ul className={styles.infoList}>
+                  <li>Please arrive at the park entrance 30 minutes before your scheduled time</li>
+                  <li>Carry a valid photo ID for verification</li>
+                  <li>Tickets are non-transferable and non-refundable</li>
+                  <li>For any queries, contact: +91-9876543210 | support@aquamarina.com</li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className={styles.ticketFooterModern}>
+              <div className={styles.footerText}>
+                <p>Thank you for choosing Aqua Marina Park!</p>
+                <p className={styles.footerSubtext}>We hope you have an amazing experience</p>
+              </div>
+            </div>
+            </div>
+
+            <div className={styles.modalActions}>
+              <button
+                type="button"
+                className={`${styles.modalBtn} ${styles.modalCancel}`}
+                onClick={closePrintModal}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className={`${styles.modalBtn} ${styles.modalConfirm}`}
+                onClick={handlePrintTicket}
+              >
+                <MdPrint size={16} style={{ marginRight: '8px' }} />
+                Print Ticket
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

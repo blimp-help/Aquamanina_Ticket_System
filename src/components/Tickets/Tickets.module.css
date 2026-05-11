@@ -1,0 +1,1086 @@
+.section {
+  padding: 1.2rem 0;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 1.2rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.subtitle {
+  margin: 0.5rem 0 0;
+  color: #475569;
+  line-height: 1.5;
+  max-width: 520px;
+  font-size: 0.95rem;
+}
+
+.toast {
+  background: #eef2ff;
+  color: #312e81;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  min-width: 220px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.imageWrapper {
+  position: relative;
+  min-height: 140px;
+}
+
+.cardImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.priceTag {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  background: rgba(15, 23, 42, 0.85);
+  color: white;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+}
+
+.price {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.gst,
+.person {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.cardContent {
+  padding: 0.85rem 0.95rem 1rem;
+}
+
+.cardContent h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  color: #0f172a;
+}
+
+.description {
+  margin: 0 0 0.85rem;
+  color: #475569;
+  line-height: 1.45;
+  font-size: 0.95rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.field label {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.dateBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+  gap: 0.65rem;
+}
+
+.calendarCircle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #2563eb;
+  font-size: 0.95rem;
+}
+
+.dateText {
+  flex: 1;
+  color: #334155;
+}
+
+.arrow {
+  color: #64748b;
+}
+
+.hiddenDate {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.priceColumn {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.priceLabel {
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.quantityBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.3rem 0.5rem;
+}
+
+.qtyBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #0f172a;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.qtyBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.qtyNumber {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.errorText {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.95rem;
+}
+
+.bookingForm {
+  display: grid;
+  gap: 2rem;
+}
+
+.formSection {
+  background: white;
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.sectionTitle {
+  margin: 0 0 1.5rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.formField {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.formField label {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.formInput {
+  padding: 0.85rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.formInput:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.ridesList {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.rideItem {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.25rem;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+}
+
+.rideItem.selected {
+  background: white;
+  border-color: #2563eb;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+}
+
+.rideHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.rideInfo {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+}
+
+.rideImage {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.rideTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.rideDesc {
+  margin: 0 0 0.5rem;
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.ridePrices {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #2563eb;
+}
+
+.rideQuantities {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.quantityRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.quantityLabel {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.quantityControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rideTotal {
+  text-align: right;
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 1.1rem;
+}
+
+.formSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.totalAmount {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.submitBtn {
+  padding: 0.9rem 1.5rem;
+  border: none;
+  border-radius: 14px;
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.submitBtn:hover {
+  background: #1d4ed8;
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 50;
+}
+
+.modalDialog {
+  width: min(100%, 440px);
+  background: white;
+  border-radius: 24px;
+  padding: 1.5rem;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.18);
+  position: relative;
+}
+
+.closeBtn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  border: none;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+}
+
+.modalTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.modalText {
+  margin: 0 0 1rem;
+  color: #475569;
+  line-height: 1.7;
+}
+
+.modalDetails {
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1.25rem;
+}
+
+.modalRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.modalLabel {
+  color: #64748b;
+}
+
+.modalValue {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.modalActions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.modalBtn {
+  flex: 1 1 45%;
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+}
+
+.modalConfirm {
+  background: #2563eb;
+  color: white;
+}
+
+.modalCancel {
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.cartItems {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.cartItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cartItem:last-child {
+  border-bottom: none;
+}
+
+.itemPrice {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.bookingsPanel {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.bookingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.bookingItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid #e2e8f0;
+}
+
+.bookingMeta {
+  margin-top: 0.25rem;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.bookingItemDetail {
+  margin-top: 0.25rem;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.loaderArea {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.loader {
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 1rem 1.5rem;
+  border-radius: 16px;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .headerRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Modern Ticket Print Styles - BookMyShow Style */
+.ticketModal {
+  width: min(100%, 700px);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.ticketModal .ticketCardModern {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.ticketHeaderModern {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.ticketLogo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logoIcon {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.logoIconImage {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.logoText h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+}
+
+.logoText span {
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.ticketBadge {
+  background: linear-gradient(135deg, #10b981, #059669);
+  padding: 0.5rem 1.5rem;
+  border-radius: 50px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.badgeText {
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+.bookingIdSection {
+  margin-bottom: 2rem;
+}
+
+.bookingIdCard {
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.idLabel {
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+
+.idValue {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+  font-family: 'Courier New', monospace;
+}
+
+.idSubtext {
+  color: #64748b;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.detailCard {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.cardTitle {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 0.5rem;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.detailRow:last-child {
+  margin-bottom: 0;
+}
+
+.detailLabel {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.detailValue {
+  font-weight: 700;
+  color: #0f172a;
+  text-align: right;
+}
+
+.statusConfirmed {
+  color: #10b981 !important;
+  background: #dcfce7;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ticketsSection {
+  margin-bottom: 2rem;
+}
+
+.sectionTitleModern {
+  margin: 0 0 1.5rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sectionTitleModern::before {
+  content: '🎫';
+  font-size: 1.2rem;
+}
+
+.ticketsList {
+  display: grid;
+  gap: 1rem;
+}
+
+.ticketCardModern {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ticketModal > .ticketCardModern {
+  border: none;
+  box-shadow: none;
+  background: white;
+}
+
+.ticketCardModern:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+.ticketModal > .ticketCardModern:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.ticketCardHeader {
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.ticketType h4 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ticketCategory {
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+}
+
+.ticketDate {
+  background: #2563eb;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.ticketCardBody {
+  padding: 1.5rem;
+}
+
+.passengerBreakdown {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.passengerType {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.passengerLabel {
+  font-weight: 600;
+  color: #475569;
+}
+
+.passengerCount {
+  background: #2563eb;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.passengerPrice {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ticketCardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.totalPassengers {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.ticketPrice {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.totalSection {
+  margin-bottom: 2rem;
+}
+
+.totalCard {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: white;
+  padding: 2rem;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+}
+
+.totalLabel {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  opacity: 0.9;
+}
+
+.totalAmount {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.infoSection {
+  margin-bottom: 2rem;
+}
+
+.infoCard {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.infoTitle {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #92400e;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.infoTitle::before {
+  content: 'ℹ️';
+}
+
+.infoList {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: #92400e;
+  line-height: 1.6;
+}
+
+.infoList li {
+  margin-bottom: 0.5rem;
+}
+
+.ticketFooterModern {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.footerText p {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.footerSubtext {
+  color: #64748b;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.footerLogo {
+  font-weight: 800;
+  color: #2563eb;
+  font-size: 1.1rem;
+  letter-spacing: -0.5px;
+}
+
+/* Print-specific styles */
+@media print {
+  .modalOverlay {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  .modalDialog {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    background: white !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  .ticketCardModern {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .ticketHeaderModern {
+    display: block !important;
+  }
+
+  .ticketLogo {
+    display: flex !important;
+  }
+
+  .logoIcon {
+    display: flex !important;
+  }
+
+  .logoIconImage {
+    display: block !important;
+  }
+
+  .logoText h1 {
+    display: block !important;
+  }
+
+  .logoText span {
+    display: block !important;
+  }
+
+  .ticketBadge {
+    display: block !important;
+  }
+
+  .bookingIdSection {
+    display: block !important;
+  }
+
+  .bookingIdCard {
+    display: block !important;
+  }
+
+  .detailsGrid {
+    display: grid !important;
+  }
+
+  .detailCard {
+    display: block !important;
+  }
+
+  .ticketsSection {
+    display: block !important;
+  }
+
+  .ticketsList {
+    display: grid !important;
+  }
+
+  .totalSection {
+    display: block !important;
+  }
+
+  .infoSection {
+    display: block !important;
+  }
+
+  .ticketFooterModern {
+    display: block !important;
+  }
+
+  .closeBtn {
+    display: none !important;
+  }
+
+  .modalActions {
+    display: none !important;
+  }
+}

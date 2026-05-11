@@ -31,6 +31,39 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+header.app-header {
+  width: 100%;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  background: var(--background);
+}
+
+.logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.logo-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.logo-subtitle {
+  font-size: 0.95rem;
+  color: rgba(23, 23, 23, 0.72);
+  margin: 0.1rem 0 0;
+}
+
+main.app-main {
+  flex: 1;
+  width: 100%;
+  padding: 1.5rem 2rem;
+}
+
 * {
   box-sizing: border-box;
   padding: 0;
