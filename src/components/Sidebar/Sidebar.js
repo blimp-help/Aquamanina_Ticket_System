@@ -1,16 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import styles from "./Sidebar.module.css";
-import { MdHome, MdConfirmationNumber, MdAnalytics, MdPeople, MdSettings, MdNotes, MdLogout } from "react-icons/md";
+import { MdHome, MdConfirmationNumber } from "react-icons/md";
 
-export default function Sidebar({ activeTab = "overview", onNavigate = () => {} }) {
-  const router = useRouter();
-
-  const handleLogout = () => {
-    router.push("/");
-  };
+export default function Sidebar({ activeTab = "overview", onNavigate = () => { } }) {
 
   return (
     <aside className={styles.sidebar}>
@@ -47,39 +41,9 @@ export default function Sidebar({ activeTab = "overview", onNavigate = () => {} 
               Overview
             </button>
           </li>
-          <li className={styles.navItem}>
-            <button type="button" className={styles.navLink}>
-              <span className={styles.navIcon}><MdAnalytics size={20} /></span>
-              Analytics
-            </button>
-          </li>
-          <li className={styles.navItem}>
-            <button type="button" className={styles.navLink}>
-              <span className={styles.navIcon}><MdPeople size={20} /></span>
-              Users
-            </button>
-          </li>
-          <li className={styles.navItem}>
-            <button type="button" className={styles.navLink}>
-              <span className={styles.navIcon}><MdSettings size={20} /></span>
-              Settings
-            </button>
-          </li>
-          <li className={styles.navItem}>
-            <button type="button" className={styles.navLink}>
-              <span className={styles.navIcon}><MdNotes size={20} /></span>
-              Reports
-            </button>
-          </li>
         </ul>
       </nav>
 
-      <div className={styles.sidebarFooter}>
-        <button className={styles.logoutBtn} onClick={handleLogout}>
-          <span className={styles.logoutIcon}><MdLogout size={20} /></span>
-          Logout
-        </button>
-      </div>
     </aside>
   );
 }

@@ -1,22 +1,21 @@
-import LoginForm from "../components/LoginForm/LoginForm";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from "react";
+import Sidebar from "../components/Sidebar/Sidebar";
+import DashboardContent from "../components/Dashboard/DashboardContent";
+import Tickets from "../components/Tickets/Tickets";
+import styles from "./dashboard/Dashboard.module.css";
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState("tickets");
+
   return (
-    <div className={styles.page}>
-      <div className={styles.loginContainer}>
-        <div className={styles.loginSection}>
-          <LoginForm />
-        </div>
-        <div className={styles.gradientSection}>
-          <div className={styles.gradientContent}>
-            <h2 className={styles.welcomeTitle}>AquaMarina Admin</h2>
-            <p className={styles.welcomeText}>
-              Manage your aquatic operations with our comprehensive admin dashboard.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className={styles.dashboard}>
+      <Sidebar activeTab={activeTab} onNavigate={setActiveTab} />
+
+      <main className={styles.main}>
+        {activeTab === "overview" ? <DashboardContent /> : <Tickets />}
+      </main>
     </div>
   );
 }
