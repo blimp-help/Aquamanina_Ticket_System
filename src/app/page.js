@@ -14,7 +14,7 @@ export default function Home() {
       <Sidebar activeTab={activeTab} onNavigate={setActiveTab} />
 
       <main className={styles.main}>
-        {activeTab === "overview" ? <DashboardContent /> : <Tickets />}
+        {activeTab === "Bookings" ? <DashboardContent /> : <Tickets />}
       </main>
     </div>
   );

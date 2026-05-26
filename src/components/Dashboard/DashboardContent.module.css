@@ -1,111 +1,322 @@
+/* Ensure content is not hidden under mobile nav */
+@media (max-width: 768px) {
+  .content {
+    padding-top: 60px; /* Height of mobile nav */
+  }
+}
+/* Responsive for extra small screens (≤320px) */
+@media (max-width: 320px) {
+  .content {
+    padding: 0;
+  }
+  .statsGrid {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .statCard {
+    padding: 2px;
+    font-size: 0.75em;
+  }
+  .chartSection {
+    padding: 1px;
+  }
+  .activityItem {
+    padding: 2px;
+    font-size: 0.7em;
+  }
+  .activityIcon {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 2px;
+  }
+  .sectionTitle {
+    font-size: 0.8em;
+    padding-bottom: 2px;
+  }
+  .activityText {
+    font-size: 0.7em;
+  }
+}
+/* Responsive for tablets (≤1024px) and below */
+@media (max-width: 1024px) {
+  .content {
+    padding: 10px;
+  }
+  .statsGrid {
+    gap: 12px;
+  }
+  .statCard {
+    padding: 12px;
+    font-size: 0.95em;
+  }
+  .chartSection {
+    padding: 12px;
+  }
+  .activityItem {
+    padding: 10px;
+    font-size: 0.95em;
+  }
+  .activityIcon {
+    width: 36px;
+    height: 36px;
+    padding: 4px;
+  }
+}
+
+/* Responsive for mobile (≤768px) */
+@media (max-width: 768px) {
+  .content {
+    padding: 6px;
+  }
+  .statsGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .statCard {
+    padding: 8px;
+    font-size: 0.9em;
+  }
+  .chartSection {
+    padding: 8px;
+  }
+  .activityItem {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px;
+    font-size: 0.9em;
+  }
+  .activityIcon {
+    margin-right: 0;
+    margin-bottom: 8px;
+    width: 32px;
+    height: 32px;
+    padding: 2px;
+  }
+  .sectionTitle {
+    font-size: 1.1em;
+    padding-bottom: 6px;
+  }
+}
+
+/* Responsive for small mobile (≤480px) */
+@media (max-width: 480px) {
+  .content {
+    padding: 2px;
+  }
+  .statsGrid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .statCard {
+    padding: 6px;
+    font-size: 0.85em;
+  }
+  .chartSection {
+    padding: 4px;
+  }
+  .activityItem {
+    padding: 4px;
+    font-size: 0.85em;
+  }
+  .activityIcon {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin-bottom: 6px;
+  }
+  .sectionTitle {
+    font-size: 1em;
+    padding-bottom: 4px;
+  }
+}
+
+/* Responsive for very small screens (≤375px) */
+@media (max-width: 375px) {
+  .statTitle, .statValue, .sectionTitle {
+    font-size: 0.9em;
+  }
+  .activityText {
+    font-size: 0.8em;
+  }
+}
+/* Assuming this is your DashboardContent.module.css file */
+
 .content {
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
+  padding: 20px;
+  background-color: #f4f6f8; /* Light background for the content area */
+  min-height: 100vh; /* Ensure content takes full height */
 }
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
 }
 
 .statCard {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .statTitle {
-  margin: 0 0 0.5rem 0;
-  font-size: 0.9rem;
-  color: #64748b;
+  font-size: 1em;
+  color: #555;
+  margin-bottom: 10px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .statValue {
-  margin: 0 0 0.5rem 0;
-  font-size: 2rem;
+  font-size: 1.8em;
+  color: #333;
   font-weight: 700;
-  color: #1e293b;
+  margin-bottom: 5px;
 }
 
 .statChange {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #10b981;
+  font-size: 0.9em;
+  color: #28a745; /* Green for positive change */
+  font-weight: 500;
+}
+
+.statChange.negative { /* Example for negative change */
+  color: #dc3545; /* Red for negative change */
 }
 
 .chartSection {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .sectionTitle {
-  margin: 0 0 1.5rem 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #1e293b;
+  font-size: 1.5em;
+  color: #333;
+  margin-bottom: 20px;
+  font-weight: 700;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
 }
 
+/* Styles for the booking list */
 .activityList {
+  /* Reusing activityList for the container of booking items */
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 15px; /* Space between booking items */
 }
 
 .activityItem {
+  /* Reusing activityItem for individual booking styling */
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  background: #f8fafc;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  padding: 15px;
+  background-color: #f9f9f9; /* Slightly different background for list items */
+  border-radius: 6px;
+  border: 1px solid #e0e0e0; /* Subtle border */
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.activityItem:hover {
+  background-color: #f1f1f1; /* Highlight on hover */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .activityIcon {
-  font-size: 1.5rem;
-  width: 40px;
-  height: 40px;
+  margin-right: 15px;
+  color: #007bff; /* Example icon color */
   display: flex;
   align-items: center;
   justify-content: center;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  background-color: rgba(0, 123, 255, 0.1); /* Light blue background for icon */
+  padding: 8px;
+  border-radius: 4px;
+  width: 40px; /* Fixed width for icon alignment */
+  height: 40px;
 }
 
 .activityContent {
-  flex: 1;
+  flex-grow: 1;
 }
 
 .activityText {
-  margin: 0 0 0.25rem 0;
-  font-weight: 500;
-  color: #1e293b;
+  font-size: 0.95em;
+  color: #444;
+  margin-bottom: 5px;
+  line-height: 1.5; /* Improve readability */
+}
+
+.activityText strong {
+  color: #333; /* Make labels bold */
 }
 
 .activityTime {
-  font-size: 0.85rem;
-  color: #64748b;
+  font-size: 0.8em;
+  color: #777;
+  display: block; /* Ensure time is on its own line if needed */
+  margin-top: 3px;
 }
 
-@media (max-width: 768px) {
-  .content {
-    padding: 1rem;
-  }
+/* Specific styles for booking details if needed */
+.bookingDetails {
+  display: flex;
+  flex-wrap: wrap; /* Allow wrapping if space is limited */
+  gap: 15px;
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #555;
+}
 
+.bookingDetailItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.bookingDetailLabel {
+  font-weight: 500;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.bookingDetailValue {
+  font-weight: 600;
+  color: #333;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
   .statsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .statCard {
+    padding: 15px;
+  }
+  .statValue {
+    font-size: 1.5em;
+  }
+  .activityItem {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .activityIcon {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .statsGrid {
+    grid-template-columns: 1fr; /* Stack cards on very small screens */
+  }
+  .sectionTitle {
+    font-size: 1.3em;
   }
 }

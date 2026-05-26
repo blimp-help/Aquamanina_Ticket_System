@@ -31,28 +31,23 @@ const formatDate = (date) => {
     .toUpperCase();
 };
 
-const generateBookingId = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  const currentYYYYMMDD = `${year}${month}${day}`;
-  const currentYYYYMM = `${year}${month}`;
+const getBookingId = async () => {
+  try {
+    const response = await fetch(
+      "https://aquamarina-backend-ayfs.onrender.com/bookings/get-booking-id"
+    );
 
-  const lastMonth = localStorage.getItem("am_booking_last_month");
-  let counter = parseInt(localStorage.getItem("am_booking_counter") || "0", 10);
+    const data = await response.json();
 
-  if (lastMonth !== currentYYYYMM) {
-    counter = 1;
-    localStorage.setItem("am_booking_last_month", currentYYYYMM);
-  } else {
-    counter += 1;
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to generate booking ID");
+    }
+
+    return data.bookingId;
+  } catch (error) {
+    console.error("Booking ID Error:", error);
+    throw error;
   }
-
-  localStorage.setItem("am_booking_counter", String(counter));
-
-  const paddedCounter = String(counter).padStart(2, "0");
-  return `AM${currentYYYYMMDD}-${paddedCounter}`;
 };
 
 const printReceipt = (ticket) => {
@@ -347,11 +342,14 @@ export default function Tickets() {
   const confirmBooking = async () => {
     if (!confirmRequest) return;
 
-    const { formData, cartItems, totalAmount, bookingId } = confirmRequest;
+    const { cartItems, totalAmount } = confirmRequest;
 
     setIsSubmitting(true);
 
     try {
+
+      const bookingId = await getBookingId();
+
       const response = await fetch("https://aquamarina-backend-ayfs.onrender.com/book-ticket", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -734,14 +732,14 @@ export default function Tickets() {
 
   const closePrintModal = () => {};
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
     const { name, email, phone, selectedRides } = formData;
 
-    if (!name || !email || !phone) {
-      setMessage("Please fill in all required fields.");
-      return;
-    }
+    // if (!name || !email || !phone) {
+    //   setMessage("Please fill in all required fields.");
+    //   return;
+    // }
 
     if (Object.keys(selectedRides).length === 0) {
       setMessage("Please select at least one ride.");
@@ -759,12 +757,9 @@ export default function Tickets() {
       return;
     }
 
-    const bookingId = generateBookingId();
-
     setConfirmRequest({
       type: "form",
-      formData,
-      bookingId,
+      // formData,
       totalAmount: calculateTotalAmount(),
       cartItems: Object.entries(selectedRides).map(([rideId, quantities]) => {
         const ride = rides.find((r) => r.id === parseInt(rideId));
@@ -809,7 +804,7 @@ export default function Tickets() {
       </div>
 
       <form className={styles.bookingForm} onSubmit={handleFormSubmit}>
-        <div className={styles.formSection}>
+        {/* <div className={styles.formSection}>
           <h3 className={styles.sectionTitle}>Customer Details</h3>
           <div className={styles.formGrid}>
             <div className={styles.formField}>
@@ -846,7 +841,7 @@ export default function Tickets() {
               />
             </div>
           </div>
-        </div>
+        </div> */}
 
         <div className={styles.formSection}>
           <h3 className={styles.sectionTitle}>Select Tickets</h3>
@@ -959,9 +954,9 @@ export default function Tickets() {
             {confirmRequest.type === "form" ? (
               <>
                 <p className={styles.modalText}>
-                  Please confirm your booking details for <strong>{confirmRequest.formData.name}</strong>.
+                  Please confirm your booking details.
                 </p>
-                <div className={styles.modalDetails}>
+                {/* <div className={styles.modalDetails}>
                   <div className={styles.modalRow}>
                     <span className={styles.modalLabel}>Booking ID</span>
                     <span className={styles.modalValue} style={{ fontWeight: 'bold', color: '#0f766e' }}>{confirmRequest.bookingId}</span>
@@ -986,7 +981,7 @@ export default function Tickets() {
                     <span className={styles.modalLabel}>Total Amount</span>
                     <span className={styles.modalValue}>₹{confirmRequest.totalAmount}</span>
                   </div>
-                </div>
+                </div> */}
                 <div className={styles.cartItems}>
                   {confirmRequest.cartItems.map((item, idx) => (
                     <div key={idx} className={styles.cartItem}>
@@ -1081,7 +1076,7 @@ export default function Tickets() {
             </div>
 
             {/* Customer & Booking Details */}
-            <div className={styles.detailsGrid}>
+            {/* <div className={styles.detailsGrid}>
               <div className={styles.detailCard}>
                 <h3 className={styles.cardTitle}>Customer Details</h3>
                 <div className={styles.detailRow}>
@@ -1124,7 +1119,7 @@ export default function Tickets() {
                   <span className={`${styles.detailValue} ${styles.statusConfirmed}`}>Confirmed</span>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             {/* Tickets Section */}
             <div className={styles.ticketsSection}>

@@ -1084,3 +1084,518 @@
     display: none !important;
   }
 }
+
+/* =========================
+   Responsive Styles
+   1024px to 320px
+========================= */
+
+/* ===================================================
+   RESPONSIVE + PRINT STYLES
+   1024px → 320px + Print Support
+=================================================== */
+
+/* ---------- 1024px ---------- */
+@media (max-width: 1024px) {
+  .section {
+    padding: 1rem 0;
+  }
+
+  .headerRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .formGrid,
+  .detailsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .rideHeader,
+  .formSummary {
+    flex-direction: column;
+  }
+
+  .formSummary {
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .submitBtn,
+  .ticketModal {
+    width: 100%;
+  }
+
+  .modalDialog {
+    max-width: 95%;
+  }
+}
+
+/* ---------- 768px ---------- */
+@media (max-width: 768px) {
+  .title {
+    font-size: 1.45rem;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cardContent {
+    padding: 0.85rem;
+  }
+
+  .rideInfo,
+  .bookingItem,
+  .quantityRow,
+  .ticketHeaderModern,
+  .ticketCardHeader,
+  .ticketCardFooter,
+  .ticketFooterModern {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rideInfo,
+  .quantityRow,
+  .ticketHeaderModern,
+  .ticketCardHeader,
+  .ticketCardFooter,
+  .ticketFooterModern {
+    gap: 0.75rem;
+  }
+
+  .rideImage {
+    width: 100%;
+    height: 180px;
+  }
+
+  .modalDialog {
+    width: 100%;
+    max-width: 100%;
+    padding: 1rem;
+    border-radius: 18px;
+    overflow-y: auto;
+  }
+
+  .modalOverlay {
+    padding: 0.5rem;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .modalActions {
+    flex-direction: column;
+  }
+
+  .modalBtn {
+    width: 100%;
+  }
+
+  .ticketModal,
+  .ticketCardModern {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .ticketLogo {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .detailsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .totalAmount {
+    font-size: 2rem;
+  }
+}
+
+/* ---------- 576px ---------- */
+@media (max-width: 576px) {
+  .section {
+    padding: 0.8rem 0;
+  }
+
+  .title {
+    font-size: 1.3rem;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+  }
+
+  .toast {
+    width: 100%;
+    min-width: auto;
+    font-size: 0.9rem;
+  }
+
+  .formSection,
+  .detailCard,
+  .ticketCardBody,
+  .bookingIdCard {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 1.2rem;
+  }
+
+  .card {
+    border-radius: 16px;
+  }
+
+  .imageWrapper {
+    min-height: 180px;
+  }
+
+  .priceTag {
+    left: 0.6rem;
+    bottom: 0.6rem;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .price {
+    font-size: 0.9rem;
+  }
+
+  .gst,
+  .person {
+    font-size: 0.75rem;
+  }
+
+  .rideItem {
+    padding: 1rem;
+  }
+
+  .rideTitle {
+    font-size: 1rem;
+  }
+
+  .rideDesc {
+    font-size: 0.9rem;
+  }
+
+  .formInput {
+    font-size: 0.95rem;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .submitBtn {
+    font-size: 0.95rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .idValue {
+    font-size: 1.5rem;
+    word-break: break-word;
+  }
+
+  .totalCard {
+    padding: 1.5rem;
+  }
+
+  .totalAmount {
+    font-size: 2rem;
+    word-break: break-word;
+  }
+}
+
+/* ---------- 480px ---------- */
+@media (max-width: 480px) {
+  .section {
+    padding: 1rem 0;
+  }
+
+  .headerRow {
+    gap: 1rem;
+  }
+
+  .title {
+    font-size: 1.2rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.1rem;
+  }
+
+  .priceRow,
+  .modalRow,
+  .detailRow,
+  .cartItem,
+  .passengerType {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .quantityControls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .quantityBox {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rideImage {
+    height: 160px;
+  }
+
+  .ticketLogo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .logoIcon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .logoText h1 {
+    font-size: 1.2rem;
+    word-break: break-word;
+  }
+
+  .badgeText {
+    font-size: 0.8rem;
+  }
+
+  .ticketBadge {
+    width: 100%;
+    text-align: center;
+  }
+
+  .sectionTitleModern {
+    font-size: 1.1rem;
+  }
+
+  .ticketPrice {
+    font-size: 1rem;
+  }
+
+  .footerLogo {
+    font-size: 1rem;
+  }
+
+  .ticketDate {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ---------- 375px ---------- */
+@media (max-width: 375px) {
+  .title {
+    font-size: 1.1rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  .cardContent h4 {
+    font-size: 1rem;
+  }
+
+  .description {
+    font-size: 0.85rem;
+  }
+
+  .rideDesc,
+  .bookingMeta,
+  .bookingItemDetail {
+    font-size: 0.82rem;
+  }
+
+  .formInput {
+    padding: 0.7rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .submitBtn {
+    font-size: 0.9rem;
+  }
+
+  .modalTitle {
+    font-size: 1.15rem;
+  }
+
+  .modalText {
+    font-size: 0.9rem;
+  }
+
+  .idValue {
+    font-size: 1.3rem;
+  }
+
+  .totalAmount {
+    font-size: 1.7rem;
+  }
+}
+
+/* ---------- 320px ---------- */
+@media (max-width: 320px) {
+  .section {
+    padding: 0.8rem 0;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+  }
+
+  .cardContent,
+  .formSection,
+  .rideItem,
+  .detailCard,
+  .ticketCardBody,
+  .totalCard {
+    padding: 0.8rem;
+  }
+
+  .priceTag {
+    padding: 0.45rem 0.6rem;
+  }
+
+  .price {
+    font-size: 0.8rem;
+  }
+
+  .qtyBtn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .qtyNumber {
+    min-width: 20px;
+    font-size: 0.9rem;
+  }
+
+  .submitBtn {
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .modalDialog {
+    padding: 0.8rem;
+  }
+
+  .logoText h1 {
+    font-size: 1rem;
+  }
+
+  .idValue {
+    font-size: 1.1rem;
+  }
+
+  .totalAmount {
+    font-size: 1.5rem;
+  }
+
+  .sectionTitleModern {
+    font-size: 1rem;
+  }
+}
+
+/* ===================================================
+   PRINT STYLES
+=================================================== */
+
+@media print {
+  body {
+    background: white !important;
+  }
+
+  .modalOverlay {
+    position: static !important;
+    inset: unset !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  .modalDialog {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .ticketModal,
+  .ticketCardModern {
+    width: 100% !important;
+    max-width: 100% !important;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .ticketHeaderModern,
+  .ticketLogo,
+  .detailsGrid,
+  .ticketsSection,
+  .ticketsList,
+  .totalSection,
+  .infoSection,
+  .ticketFooterModern {
+    display: block !important;
+  }
+
+  .closeBtn,
+  .modalActions {
+    display: none !important;
+  }
+
+  .ticketCardHeader,
+  .ticketCardFooter,
+  .detailRow,
+  .passengerType,
+  .modalRow {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  .totalCard {
+    box-shadow: none !important;
+  }
+
+  .ticketBadge {
+    display: inline-block !important;
+  }
+
+  .idValue,
+  .totalAmount {
+    word-break: break-word !important;
+  }
+}

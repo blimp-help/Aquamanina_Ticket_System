@@ -1,3 +1,187 @@
+/* Add height to mobile nav to prevent content overlap */
+@media (max-width: 768px) {
+  .mobileNav {
+    min-height: 56px;
+  }
+}
+/* Hide desktop sidebar and show mobile nav on small screens */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none !important;
+  }
+  .mobileNav {
+    display: flex !important;
+    flex-direction: column;
+    width: 100vw;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: white;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 0;
+  }
+  .mobileNavHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem 0.5rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .mobileNavList {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    padding: 0.3rem 0;
+    margin: 0;
+    list-style: none;
+    background: transparent;
+  }
+  .mobileNavList .navItem {
+    margin: 0;
+  }
+  .mobileNav .navLink {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    transition: background 0.2s, color 0.2s;
+  }
+  .mobileNav .navLink:hover,
+  .mobileNav .active {
+    background: rgba(255,255,255,0.08);
+    color: #f8fafc;
+  }
+}
+
+/* Hide mobile nav and show sidebar on desktop */
+.mobileNav {
+  display: none;
+}
+/* Responsive for extra small screens (≤320px) */
+@media (max-width: 320px) {
+  .sidebar {
+    width: 100vw;
+    height: auto;
+    font-size: 0.7em;
+    padding: 0;
+  }
+  .sidebarHeader, .sidebarFooter {
+    padding: 0.2rem;
+  }
+  .sidebarTitle {
+    font-size: 0.7rem;
+  }
+  .navLink {
+    padding: 0.2rem 0.2rem;
+    font-size: 0.6rem;
+  }
+  .navIcon {
+    margin-right: 0.1rem;
+    font-size: 0.7rem;
+  }
+}
+/* Responsive for tablets (≤1024px) and below */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 180px;
+    min-width: 120px;
+    max-width: 220px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100;
+    font-size: 0.95em;
+  }
+  .sidebarHeader {
+    padding: 1rem;
+  }
+  .sidebarTitle {
+    font-size: 1.1rem;
+  }
+  .sidebarFooter {
+    padding: 1rem;
+  }
+  .navLink {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Responsive for mobile (≤768px) */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100vw;
+    min-width: unset;
+    max-width: unset;
+    height: auto;
+    position: relative;
+    box-shadow: none;
+    flex-direction: row;
+    align-items: flex-start;
+    font-size: 0.9em;
+  }
+  .sidebarHeader, .sidebarFooter {
+    padding: 0.75rem;
+  }
+  .sidebarTitle {
+    font-size: 1rem;
+  }
+  .sidebarNav {
+    padding: 0.5rem 0;
+  }
+  .navLink {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+  .navIcon {
+    margin-right: 0.5rem;
+    font-size: 1rem;
+  }
+}
+
+/* Responsive for small mobile (≤480px) */
+@media (max-width: 480px) {
+  .sidebar {
+    width: 100vw;
+    height: auto;
+    font-size: 0.85em;
+    padding: 0;
+  }
+  .sidebarHeader, .sidebarFooter {
+    padding: 0.5rem;
+  }
+  .sidebarTitle {
+    font-size: 0.95rem;
+  }
+  .navLink {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  .navIcon {
+    margin-right: 0.3rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Responsive for very small screens (≤375px) */
+@media (max-width: 375px) {
+  .sidebarTitle {
+    font-size: 0.8rem;
+  }
+  .navLink {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.3rem;
+  }
+}
 .sidebar {
   width: 280px;
   height: 100vh;
