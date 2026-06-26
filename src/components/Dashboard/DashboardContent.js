@@ -48,7 +48,7 @@ export default function DashboardContent() {
     async function fetchBookings() {
       setLoading(true);
       try {
-        const res = await fetch("/api/hotel-bookings");
+        const res = await fetch("https://aquamarina-backend-ayfs.onrender.com/bookings/hotel-bookings");
         if (!res.ok) throw new Error("Failed to fetch bookings");
         const data = await res.json();
         // Adapt API data to expected format based on provided response structure

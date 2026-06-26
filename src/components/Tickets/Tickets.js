@@ -56,6 +56,21 @@ const printReceipt = (ticket) => {
   const printWindow = window.open("", "_blank");
   if (!printWindow) return;
 
+  // Calculate GST details:
+  // Adult Base rate = 424 (Total 500 including 18% GST)
+  // Child Base rate = 339 (Total 400 including 18% GST)
+  const subtotal = ticket.cartItems.reduce((acc, item) => acc + (item.adults * 424) + (item.children * 339), 0);
+  const cgst = (subtotal * 0.09).toFixed(2);
+  const sgst = (subtotal * 0.09).toFixed(2);
+  const totalAmount = Math.round(subtotal + parseFloat(cgst) + parseFloat(sgst));
+
+  const d = new Date(ticket.bookingDate || new Date());
+  const weekday = d.toLocaleDateString('en-GB', { weekday: 'long' });
+  const day = d.getDate();
+  const month = d.toLocaleDateString('en-GB', { month: 'long' });
+  const year = d.getFullYear();
+  const formattedDate = `${weekday}, ${day} ${month} ${year}`;
+
   const ticketHTML = `
     <!DOCTYPE html>
     <html lang="en">
@@ -67,6 +82,7 @@ const printReceipt = (ticket) => {
 
       <style>
         @page {
+          size: auto;
           margin: 0;
         }
 
@@ -83,9 +99,9 @@ const printReceipt = (ticket) => {
         }
 
         .receipt {
-          width: 280px;
+          width: 310px;
           max-width: 100%;
-          padding: 12px;
+          padding: 45px 12px 10px 12px; /* Safety margin below top edge */
           margin: 0 auto;
           position: relative;
           overflow: hidden;
@@ -94,10 +110,10 @@ const printReceipt = (ticket) => {
         /* HOLOGRAM */
         .hologram {
           position: absolute;
-          top: 50%;
+          top: 55%;
           left: 50%;
           transform: translate(-50%, -50%) rotate(-20deg);
-          width: 180px;
+          width: 170px;
           opacity: 0.07;
           z-index: 0;
           pointer-events: none;
@@ -115,85 +131,64 @@ const printReceipt = (ticket) => {
 
         .receipt-header {
           text-align: center;
-          margin-bottom: 10px;
+          margin-bottom: 6px;
         }
 
         .receipt-header h1 {
-          font-size: 18px;
-          margin: 0;
-          letter-spacing: 0.04em;
+          font-size: 13.5px;
+          margin: 0 0 2px 0;
+          font-weight: bold;
+          letter-spacing: 0.02em;
+          line-height: 1.2;
+        }
+
+        .receipt-header p {
+          font-size: 10px;
+          margin: 1px 0;
+          line-height: 1.2;
         }
 
         .divider {
           border-top: 1px dashed #bbb;
-          margin: 10px 0;
+          margin: 4px 0;
         }
 
         .row {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          font-size: 12px;
-          margin: 6px 0;
+          font-size: 11px;
+          margin: 4px 0;
         }
 
         .label {
-          color: #555;
+          color: #444;
         }
 
         .value {
           font-weight: 700;
         }
 
-        .ticket-id {
-          font-size: 14px;
-          font-weight: 800;
-          text-align: center;
-          margin: 6px 0;
-        }
-
         .section-title {
-          font-size: 12px;
+          font-size: 10px;
           text-transform: uppercase;
-          letter-spacing: 0.12em;
-          color: #888;
-          margin: 10px 0 6px;
+          letter-spacing: 0.1em;
+          color: #666;
+          margin: 6px 0 4px;
         }
 
-        .item-block {
-          margin-bottom: 8px;
-          padding: 8px;
-          border-radius: 8px;
+        .item-row {
+          display: flex;
+          justify-content: space-between;
+          font-size: 10px;
+          margin: 3px 0;
         }
 
-        .item-title {
-          font-size: 13px;
-          margin: 0 0 4px;
-          font-weight: 700;
-        }
-
-        .item-meta {
-          font-size: 11px;
-          color: #555;
-          margin-bottom: 4px;
-        }
-
-        .summary {
-          margin-top: 10px;
-          padding: 8px;
-          background: #f1f5f9;
-          border-radius: 8px;
-        }
-
-        .summary .total-label {
-          font-size: 11px;
-          color: #555;
-        }
-
-        .summary .total-value {
-          font-size: 18px;
-          font-weight: 800;
-          margin-top: 4px;
+        .conditions {
+          font-size: 9px;
+          color: #444;
+          margin-top: 6px;
+          line-height: 1.3;
         }
 
         @media print {
@@ -203,12 +198,8 @@ const printReceipt = (ticket) => {
 
           .receipt {
             box-shadow: none;
-            margin: 0;
-            padding: 8px;
-          }
-
-          .item-block {
-            padding: 6px;
+            margin: 0 auto; /* Centered on the custom paper size */
+            padding: 45px 6px 6px 6px;
           }
         }
       </style>
@@ -229,76 +220,81 @@ const printReceipt = (ticket) => {
         <div class="receipt-content">
 
           <div class="receipt-header">
-            <h1>AQUA MARINA</h1>
+            <h1>WELCOME & THANKS TO VISIT AQUA MARINA</h1>
+            <p><strong>A WONDERFUL WATER PARK & RESORTS</strong></p>
+            <p>KANAGARH, HOOGHLY STN ROAD, HOOGHLY</p>
+            <p>Contact: 9831189191/9831222880/8272933388</p>
           </div>
+
+          <div class="divider"></div>
+
+          <p style="font-size: 10px; margin: 4px 0; text-align: center; font-weight: bold;">
+            Entry fee Rs.500 per head inclusive of all water rides
+          </p>
 
           <div class="divider"></div>
 
           <div class="row">
             <span class="label">Booking ID</span>
-            <span class="value">
-              ${ticket.bookingId}
-            </span>
+            <span class="value">${ticket.bookingId}</span>
           </div>
 
           <div class="divider"></div>
 
-          <div class="section-title">
-            Tickets
+          <div class="section-title">Ticket Summary</div>
+          ${ticket.cartItems.map(item => `
+            ${item.adults > 0 ? `
+              <div class="item-row">
+                <span>Adults (QTY: ${item.adults})</span>
+                <span>Rate: INR. 424</span>
+              </div>
+            ` : ''}
+            ${item.children > 0 ? `
+              <div class="item-row">
+                <span>Children (QTY: ${item.children})</span>
+                <span>Rate: INR. 339</span>
+              </div>
+            ` : ''}
+          `).join('')}
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <span class="label">Sub-Total</span>
+            <span class="value">INR. ${subtotal}</span>
           </div>
 
-          ${ticket.cartItems.map(item => `
-            <div class="item-block">
+          <div class="row">
+            <span class="label">C-GST(9%)</span>
+            <span class="value">INR. ${cgst}</span>
+          </div>
 
-              <div class="item-title">
-                ${item.title}
-              </div>
+          <div class="row">
+            <span class="label">S-GST(9%)</span>
+            <span class="value">INR. ${sgst}</span>
+          </div>
 
-              <div class="item-meta">
-                Date:
-                ${new Date(item.date).toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric'
-                })}
-              </div>
+          <div class="divider"></div>
 
-              <div class="row">
-                <span class="label">
-                  ${item.adults} adult${item.adults === 1 ? '' : 's'}
-                </span>
+          <div class="row" style="font-size: 11.5px; font-weight: bold;">
+            <span class="label">TOTAL-AMOUNT (Including GST)</span>
+            <span class="value">INR. ${totalAmount}</span>
+          </div>
 
-                <span class="value">
-                  ₹${item.price}
-                </span>
-              </div>
+          <div class="divider"></div>
 
-              ${item.children > 0 ? `
-                <div class="row">
-                  <span class="label">
-                    ${item.children} child${item.children === 1 ? '' : 'ren'}
-                  </span>
+          <div class="conditions">
+            <strong>Note:</strong> Lockers, Costumes are available on rent. Taking alcohol is strictly prohibited inside Park Premises
+          </div>
 
-                  <span class="value">
-                    ₹${item.childPrice}
-                  </span>
-                </div>
-              ` : ''}
+          <div class="row" style="margin-top: 6px; font-size: 10px;">
+            <span class="label">Date:</span>
+            <span class="value">${formattedDate}</span>
+          </div>
 
-              <div class="divider"></div>
-
-              <div class="row">
-                <span class="label">
-                  Amount
-                </span>
-
-                <span class="value">
-                  ₹${(item.adults * item.price) + (item.children * item.childPrice)}
-                </span>
-              </div>
-
-            </div>
-          `).join('')}
+          <div style="text-align: center; margin-top: 10px; font-size: 10px; font-weight: bold; letter-spacing: 0.1em;">
+            ------- THANKS FOR YOUR VISIT -------
+          </div>
 
         </div>
 
@@ -347,7 +343,6 @@ export default function Tickets() {
     setIsSubmitting(true);
 
     try {
-
       const bookingId = await getBookingId();
 
       const response = await fetch("https://aquamarina-backend-ayfs.onrender.com/book-ticket", {
@@ -449,9 +444,9 @@ export default function Tickets() {
     return total;
   };
 
- const handlePrintTicket = () => {
-   return;
-   const ticketHTML = `
+  const handlePrintTicket = () => {
+    return;
+    const ticketHTML = `
     <!DOCTYPE html>
     <html lang="en">
     <head>
@@ -462,6 +457,7 @@ export default function Tickets() {
 
       <style>
         @page {
+          size: A5;
           margin: 0;
         }
 
@@ -478,9 +474,9 @@ export default function Tickets() {
         }
 
         .receipt {
-          width: 280px;
+          width: 340px;
           max-width: 100%;
-          padding: 12px;
+          padding: 35px 12px 12px 12px; /* Push top content down to avoid printing off the top edge of the paper */
           margin: 0 auto;
           position: relative;
           overflow: hidden;
@@ -598,7 +594,7 @@ export default function Tickets() {
 
           .receipt {
             box-shadow: none;
-            margin: 0;
+            margin: 0 0 0 20px; /* Offset by 20px to clear the left sprocket holes */
             padding: 8px;
           }
 
@@ -659,10 +655,10 @@ export default function Tickets() {
               <div class="item-meta">
                 Date:
                 ${new Date(item.date).toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric'
-                })}
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    })}
               </div>
 
               <div class="row">
@@ -726,11 +722,11 @@ export default function Tickets() {
     </html>
   `;
 
-  printWindow.document.write(ticketHTML);
-  printWindow.document.close();
-};
+    printWindow.document.write(ticketHTML);
+    printWindow.document.close();
+  };
 
-  const closePrintModal = () => {};
+  const closePrintModal = () => { };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -1066,17 +1062,17 @@ export default function Tickets() {
                 </div>
               </div>
 
-            {/* Booking ID Section */}
-            <div className={styles.bookingIdSection}>
-              <div className={styles.bookingIdCard}>
-                <div className={styles.idLabel}>Booking ID</div>
-                <div className={styles.idValue}>{ticketToPrint.bookingId}</div>
-                <div className={styles.idSubtext}>Keep this ID for your records</div>
+              {/* Booking ID Section */}
+              <div className={styles.bookingIdSection}>
+                <div className={styles.bookingIdCard}>
+                  <div className={styles.idLabel}>Booking ID</div>
+                  <div className={styles.idValue}>{ticketToPrint.bookingId}</div>
+                  <div className={styles.idSubtext}>Keep this ID for your records</div>
+                </div>
               </div>
-            </div>
 
-            {/* Customer & Booking Details */}
-            {/* <div className={styles.detailsGrid}>
+              {/* Customer & Booking Details */}
+              {/* <div className={styles.detailsGrid}>
               <div className={styles.detailCard}>
                 <h3 className={styles.cardTitle}>Customer Details</h3>
                 <div className={styles.detailRow}>
@@ -1121,86 +1117,86 @@ export default function Tickets() {
               </div>
             </div> */}
 
-            {/* Tickets Section */}
-            <div className={styles.ticketsSection}>
-              <h3 className={styles.sectionTitleModern}>Your Tickets</h3>
-              <div className={styles.ticketsList}>
-                {ticketToPrint.cartItems.map((item, idx) => (
-                  <div key={idx} className={styles.ticketCardModern}>
-                    <div className={styles.ticketCardHeader}>
-                      <div className={styles.ticketType}>
-                        <h4>{item.title}</h4>
-                        <span className={styles.ticketCategory}>
-                          {item.type === 'park' ? (item.subtype === 'single' ? 'Single Day Pass' : 'Group Pass') : 'Activity'}
-                        </span>
-                      </div>
-                      <div className={styles.ticketDate}>
-                        {new Date(item.date).toLocaleDateString('en-GB', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric'
-                        })}
-                      </div>
-                    </div>
-
-                    <div className={styles.ticketCardBody}>
-                      <div className={styles.passengerBreakdown}>
-                        <div className={styles.passengerType}>
-                          <span className={styles.passengerLabel}>Adults</span>
-                          <span className={styles.passengerCount}>{item.adults}</span>
-                          <span className={styles.passengerPrice}>₹{item.price}</span>
+              {/* Tickets Section */}
+              <div className={styles.ticketsSection}>
+                <h3 className={styles.sectionTitleModern}>Your Tickets</h3>
+                <div className={styles.ticketsList}>
+                  {ticketToPrint.cartItems.map((item, idx) => (
+                    <div key={idx} className={styles.ticketCardModern}>
+                      <div className={styles.ticketCardHeader}>
+                        <div className={styles.ticketType}>
+                          <h4>{item.title}</h4>
+                          <span className={styles.ticketCategory}>
+                            {item.type === 'park' ? (item.subtype === 'single' ? 'Single Day Pass' : 'Group Pass') : 'Activity'}
+                          </span>
                         </div>
-                        {item.children > 0 && (
+                        <div className={styles.ticketDate}>
+                          {new Date(item.date).toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </div>
+                      </div>
+
+                      <div className={styles.ticketCardBody}>
+                        <div className={styles.passengerBreakdown}>
                           <div className={styles.passengerType}>
-                            <span className={styles.passengerLabel}>Children</span>
-                            <span className={styles.passengerCount}>{item.children}</span>
-                            <span className={styles.passengerPrice}>₹{item.childPrice}</span>
+                            <span className={styles.passengerLabel}>Adults</span>
+                            <span className={styles.passengerCount}>{item.adults}</span>
+                            <span className={styles.passengerPrice}>₹{item.price}</span>
                           </div>
-                        )}
-                      </div>
-
-                      <div className={styles.ticketCardFooter}>
-                        <div className={styles.totalPassengers}>
-                          Total: {item.quantity} {item.quantity === 1 ? 'person' : 'people'}
+                          {item.children > 0 && (
+                            <div className={styles.passengerType}>
+                              <span className={styles.passengerLabel}>Children</span>
+                              <span className={styles.passengerCount}>{item.children}</span>
+                              <span className={styles.passengerPrice}>₹{item.childPrice}</span>
+                            </div>
+                          )}
                         </div>
-                        <div className={styles.ticketPrice}>
-                          ₹{(item.adults * item.price) + (item.children * item.childPrice)}
+
+                        <div className={styles.ticketCardFooter}>
+                          <div className={styles.totalPassengers}>
+                            Total: {item.quantity} {item.quantity === 1 ? 'person' : 'people'}
+                          </div>
+                          <div className={styles.ticketPrice}>
+                            ₹{(item.adults * item.price) + (item.children * item.childPrice)}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Total Amount */}
-            <div className={styles.totalSection}>
-              <div className={styles.totalCard}>
-                <div className={styles.totalLabel}>Total Amount Paid</div>
-                <div className={styles.totalAmount}>₹{ticketToPrint.totalAmount}</div>
+              {/* Total Amount */}
+              <div className={styles.totalSection}>
+                <div className={styles.totalCard}>
+                  <div className={styles.totalLabel}>Total Amount Paid</div>
+                  <div className={styles.totalAmount}>₹{ticketToPrint.totalAmount}</div>
+                </div>
               </div>
-            </div>
 
-            {/* Important Information */}
-            <div className={styles.infoSection}>
-              <div className={styles.infoCard}>
-                <h4 className={styles.infoTitle}>Important Information</h4>
-                <ul className={styles.infoList}>
-                  <li>Please arrive at the park entrance 30 minutes before your scheduled time</li>
-                  <li>Carry a valid photo ID for verification</li>
-                  <li>Tickets are non-transferable and non-refundable</li>
-                  <li>For any queries, contact: +91-9876543210 | support@aquamarina.com</li>
-                </ul>
+              {/* Important Information */}
+              <div className={styles.infoSection}>
+                <div className={styles.infoCard}>
+                  <h4 className={styles.infoTitle}>Important Information</h4>
+                  <ul className={styles.infoList}>
+                    <li>Please arrive at the park entrance 30 minutes before your scheduled time</li>
+                    <li>Carry a valid photo ID for verification</li>
+                    <li>Tickets are non-transferable and non-refundable</li>
+                    <li>For any queries, contact: +91-9876543210 | support@aquamarina.com</li>
+                  </ul>
+                </div>
               </div>
-            </div>
 
-            {/* Footer */}
-            <div className={styles.ticketFooterModern}>
-              <div className={styles.footerText}>
-                <p>Thank you for choosing Aqua Marina Park!</p>
-                <p className={styles.footerSubtext}>We hope you have an amazing experience</p>
+              {/* Footer */}
+              <div className={styles.ticketFooterModern}>
+                <div className={styles.footerText}>
+                  <p>Thank you for choosing Aqua Marina Park!</p>
+                  <p className={styles.footerSubtext}>We hope you have an amazing experience</p>
+                </div>
               </div>
-            </div>
             </div>
 
             <div className={styles.modalActions}>
