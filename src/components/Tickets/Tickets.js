@@ -220,7 +220,7 @@ const printReceipt = (ticket) => {
         <div class="receipt-content">
 
           <div class="receipt-header">
-            <h1>WELCOME & THANKS TO VISIT AQUA MARINA</h1>
+            <h1>WELCOME TO AQUA MARINA</h1>
             <p><strong>A WONDERFUL WATER PARK & RESORTS</strong></p>
             <p>KANAGARH, HOOGHLY STN ROAD, HOOGHLY</p>
             <p>Contact: 9831189191/9831222880/8272933388</p>
