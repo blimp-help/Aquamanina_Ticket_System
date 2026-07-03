@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./Tickets.module.css";
 import { MdCalendarToday, MdAdd, MdRemove, MdKeyboardArrowDown, MdClose, MdPrint } from "react-icons/md";
+import { getApiUrl } from "../../utils/api";
 
 const rides = [
   {
@@ -34,7 +35,7 @@ const formatDate = (date) => {
 const getBookingId = async () => {
   try {
     const response = await fetch(
-      "https://aquamarina-backend-ayfs.onrender.com/bookings/get-booking-id"
+      getApiUrl("/bookings/get-booking-id")
     );
 
     const data = await response.json();
@@ -329,63 +330,162 @@ export default function Tickets() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const ticketToPrint = null;
 
+  const [offlineCount, setOfflineCount] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(false);
+
   useEffect(() => {
     setLoading(false);
+    const updateCount = () => {
+      const offline = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
+      setOfflineCount(offline.length);
+    };
+    updateCount();
+    window.addEventListener("offline-bookings-changed", updateCount);
+    const interval = setInterval(updateCount, 4000);
+    return () => {
+      window.removeEventListener("offline-bookings-changed", updateCount);
+      clearInterval(interval);
+    };
   }, []);
 
+  const handleSyncOffline = async () => {
+    const offline = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
+    if (offline.length === 0) return;
+    setIsSyncing(true);
+    let synced = 0;
+    const remaining = [];
 
+    for (const b of offline) {
+      try {
+        const response = await fetch(getApiUrl("/book-ticket"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            form: b.form,
+            bookingId: b.bookingId,
+            cartItems: b.cartItems,
+            amount: b.amount
+          })
+        });
+        const data = await response.json();
+        if (response.ok && data.success) {
+          synced++;
+        } else {
+          remaining.push(b);
+        }
+      } catch (err) {
+        remaining.push(b);
+      }
+    }
+
+    localStorage.setItem("offline_bookings", JSON.stringify(remaining));
+    setOfflineCount(remaining.length);
+    setIsSyncing(false);
+    if (remaining.length === 0) {
+      setMessage(`Successfully synced all ${synced} booking(s) to the cloud! ✅`);
+    } else {
+      setMessage(`Synced ${synced} booking(s). ${remaining.length} failed. Check internet. ⚠️`);
+    }
+  };
 
   const confirmBooking = async () => {
     if (!confirmRequest) return;
 
     const { cartItems, totalAmount } = confirmRequest;
-
     setIsSubmitting(true);
 
     try {
-      const bookingId = await getBookingId();
+      let bookingId;
+      try {
+        bookingId = await getBookingId();
+      } catch (err) {
+        bookingId = `OFF-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      }
 
-      const response = await fetch("https://aquamarina-backend-ayfs.onrender.com/book-ticket", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      let isOfflineMode = false;
+      let bookingData = null;
+
+      try {
+        const response = await fetch(getApiUrl("/book-ticket"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            form: {
+              name: formData.name,
+              email: formData.email,
+              phone: formData.phone,
+            },
+            bookingId: bookingId,
+            cartItems,
+            amount: totalAmount,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          if (data.isOffline) {
+            isOfflineMode = true;
+          } else {
+            throw new Error(data.message || "Unable to save booking.");
+          }
+        } else {
+          bookingData = data.booking;
+        }
+      } catch (err) {
+        isOfflineMode = true;
+      }
+
+      if (isOfflineMode) {
+        const offlineBookings = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
+        const newOfflineBooking = {
           form: {
             name: formData.name,
             email: formData.email,
             phone: formData.phone,
           },
-          bookingId: bookingId,
+          bookingId: bookingId.startsWith("OFF-") ? bookingId : `OFF-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
           cartItems,
           amount: totalAmount,
-        }),
-      });
+          createdAt: new Date().toISOString()
+        };
+        offlineBookings.push(newOfflineBooking);
+        localStorage.setItem("offline_bookings", JSON.stringify(offlineBookings));
+        setOfflineCount(offlineBookings.length);
 
-      const data = await response.json();
+        setMessage("Ticket booked offline! Saved locally. ⚠️");
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to save booking.");
+        printReceipt({
+          bookingId: newOfflineBooking.bookingId,
+          customer: newOfflineBooking.form,
+          cartItems: newOfflineBooking.cartItems,
+          totalAmount: newOfflineBooking.amount,
+          bookingDate: newOfflineBooking.createdAt,
+        });
+      } else {
+        if (bookingData) {
+          setBookings((prev) => [bookingData, ...prev]);
+        }
+        setMessage("Booking submitted successfully! ✅");
+
+        printReceipt({
+          bookingId: bookingId,
+          customer: {
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+          },
+          cartItems: cartItems,
+          totalAmount: totalAmount,
+          bookingDate: new Date().toISOString(),
+        });
       }
 
-      setBookings((prev) => [data.booking, ...prev]);
-      setMessage(data.message || "Booking submitted successfully!");
       setFormData({
         name: "",
         email: "",
         phone: "",
         selectedRides: { 1: { adults: 1, children: 0, date: today } },
-      });
-
-      // Direct print execution
-      printReceipt({
-        bookingId: bookingId,
-        customer: {
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-        },
-        cartItems: cartItems,
-        totalAmount: totalAmount,
-        bookingDate: new Date().toISOString(),
       });
     } catch (error) {
       setMessage(error.message || "Unable to save booking.");
@@ -796,6 +896,19 @@ export default function Tickets() {
             Select a pass, choose a date, and book directly from the dashboard.
           </p>
         </div>
+        {offlineCount > 0 && (
+          <div className={styles.syncBanner}>
+            <span className={styles.syncText}>⚠️ {offlineCount} Unsynced Booking{offlineCount > 1 ? 's' : ''}</span>
+            <button
+              type="button"
+              onClick={handleSyncOffline}
+              disabled={isSyncing}
+              className={styles.syncButton}
+            >
+              {isSyncing ? "Syncing..." : "Sync Now"}
+            </button>
+          </div>
+        )}
         {message && <div className={styles.toast}>{message}</div>}
       </div>
 

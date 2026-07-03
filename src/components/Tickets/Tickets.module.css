@@ -246,6 +246,7 @@
   border-radius: 14px;
   font-size: 1rem;
   transition: border-color 0.2s ease;
+  background-color: var(--background);
 }
 
 .formInput:focus {
@@ -492,6 +493,7 @@
 }
 
 .cartItem {
+  color: var(--foreground);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -771,7 +773,7 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.ticketModal > .ticketCardModern {
+.ticketModal>.ticketCardModern {
   border: none;
   box-shadow: none;
   background: white;
@@ -782,7 +784,7 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
 }
 
-.ticketModal > .ticketCardModern:hover {
+.ticketModal>.ticketCardModern:hover {
   transform: none;
   box-shadow: none;
 }
@@ -1598,4 +1600,43 @@
   .totalAmount {
     word-break: break-word !important;
   }
+}
+
+.syncBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
+}
+
+.syncText {
+  color: #b45309;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.syncButton {
+  background: #d97706;
+  color: white;
+  border: none;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.syncButton:hover {
+  background: #b45309;
+}
+
+.syncButton:disabled {
+  background: #d1d5db;
+  color: #9ca3af;
+  cursor: not-allowed;
 }

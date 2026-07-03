@@ -4,6 +4,7 @@ import styles from "./DashboardContent.module.css";
 import { MdHome, MdPerson, MdAttachMoney, MdInventory } from "react-icons/md";
 import React, { useState, useEffect } from 'react';
 import moment from "moment";
+import { getApiUrl } from "../../utils/api";
 
 // No mock data needed; will fetch from API
 
@@ -48,7 +49,7 @@ export default function DashboardContent() {
     async function fetchBookings() {
       setLoading(true);
       try {
-        const res = await fetch("https://aquamarina-backend-ayfs.onrender.com/bookings/hotel-bookings");
+        const res = await fetch(getApiUrl("/bookings/hotel-bookings"));
         if (!res.ok) throw new Error("Failed to fetch bookings");
         const data = await res.json();
         // Adapt API data to expected format based on provided response structure
