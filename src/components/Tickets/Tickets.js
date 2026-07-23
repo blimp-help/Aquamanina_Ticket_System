@@ -32,24 +32,24 @@ const formatDate = (date) => {
     .toUpperCase();
 };
 
-const getBookingId = async () => {
-  try {
-    const response = await fetch(
-      getApiUrl("/bookings/get-booking-id")
-    );
+// const getBookingId = async () => {
+//   try {
+//     const response = await fetch(
+//       getApiUrl("/bookings/get-booking-id")
+//     );
 
-    const data = await response.json();
+//     const data = await response.json();
 
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Failed to generate booking ID");
-    }
+//     if (!response.ok || !data.success) {
+//       throw new Error(data.message || "Failed to generate booking ID");
+//     }
 
-    return data.bookingId;
-  } catch (error) {
-    console.error("Booking ID Error:", error);
-    throw error;
-  }
-};
+//     return data.bookingId;
+//   } catch (error) {
+//     console.error("Booking ID Error:", error);
+//     throw error;
+//   }
+// };
 
 const printReceipt = (ticket) => {
   if (!ticket) return;
@@ -387,7 +387,6 @@ export default function Tickets() {
       setMessage(`Synced ${synced} booking(s). ${remaining.length} failed. Check internet. ⚠️`);
     }
   };
-
   const confirmBooking = async () => {
     if (!confirmRequest) return;
 
@@ -395,12 +394,19 @@ export default function Tickets() {
     setIsSubmitting(true);
 
     try {
-      let bookingId;
-      try {
-        bookingId = await getBookingId();
-      } catch (err) {
-        bookingId = `OFF-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      }
+      // Generate a local sequential booking ID (mirrors backend format: AMYYYYMMDD-XX)
+      // Uses localStorage to maintain a per-day counter when the server is unreachable
+      const getLocalBookingId = () => {
+        const now = new Date();
+        const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+        const counterKey = `local_booking_counter_${ymd}`;
+        const current = parseInt(localStorage.getItem(counterKey) || "0", 10);
+        const next = current + 1;
+        localStorage.setItem(counterKey, String(next));
+        return `AM${ymd}-${String(next).padStart(2, "0")}`;
+      };
+
+      let bookingId = getLocalBookingId();
 
       let isOfflineMode = false;
       let bookingData = null;
@@ -444,7 +450,7 @@ export default function Tickets() {
             email: formData.email,
             phone: formData.phone,
           },
-          bookingId: bookingId.startsWith("OFF-") ? bookingId : `OFF-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
+          bookingId: bookingId,
           cartItems,
           amount: totalAmount,
           createdAt: new Date().toISOString()
@@ -896,7 +902,7 @@ export default function Tickets() {
             Select a pass, choose a date, and book directly from the dashboard.
           </p>
         </div>
-        {offlineCount > 0 && (
+        {/* {offlineCount > 0 && (
           <div className={styles.syncBanner}>
             <span className={styles.syncText}>⚠️ {offlineCount} Unsynced Booking{offlineCount > 1 ? 's' : ''}</span>
             <button
@@ -908,7 +914,7 @@ export default function Tickets() {
               {isSyncing ? "Syncing..." : "Sync Now"}
             </button>
           </div>
-        )}
+        )} */}
         {message && <div className={styles.toast}>{message}</div>}
       </div>
 
