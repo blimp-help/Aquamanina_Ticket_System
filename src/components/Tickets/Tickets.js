@@ -13,8 +13,7 @@ const rides = [
     title: "Single Day Pass",
     adultPrice: 500,
     childPrice: 400,
-    image:
-      "https://res.cloudinary.com/dkzkxte95/image/upload/v1777015033/passimage_iexuzy.webp",
+    image: "/passimage.webp",
     description: "Individual entry for adults & children.",
   },
 ];
@@ -317,7 +316,7 @@ const printReceipt = (ticket) => {
 
 export default function Tickets() {
   const today = new Date().toISOString().split("T")[0];
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [message, setMessage] = useState("");
   const [confirmRequest, setConfirmRequest] = useState(null);
@@ -334,15 +333,26 @@ export default function Tickets() {
   const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
-    setLoading(false);
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 0);
     const updateCount = () => {
-      const offline = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
-      setOfflineCount(offline.length);
+      try {
+        const offline = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
+        const cleanOffline = offline.filter((b) => b.bookingId && !b.bookingId.toString().startsWith("OFF-"));
+        if (cleanOffline.length !== offline.length) {
+          localStorage.setItem("offline_bookings", JSON.stringify(cleanOffline));
+        }
+        setOfflineCount(cleanOffline.length);
+      } catch (err) {
+        setOfflineCount(0);
+      }
     };
     updateCount();
     window.addEventListener("offline-bookings-changed", updateCount);
     const interval = setInterval(updateCount, 4000);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("offline-bookings-changed", updateCount);
       clearInterval(interval);
     };
@@ -440,6 +450,26 @@ export default function Tickets() {
         }
       } catch (err) {
         isOfflineMode = true;
+      }
+
+      // Always save booking to local sales history for offline reporting
+      try {
+        const salesHistory = JSON.parse(localStorage.getItem("aquamarina_sales_history") || "[]");
+        const salesRecord = {
+          bookingId: bookingId,
+          customer: {
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+          },
+          cartItems: cartItems,
+          amount: totalAmount,
+          createdAt: new Date().toISOString()
+        };
+        salesHistory.push(salesRecord);
+        localStorage.setItem("aquamarina_sales_history", JSON.stringify(salesHistory));
+      } catch (e) {
+        console.error("Error saving to sales history:", e);
       }
 
       if (isOfflineMode) {
@@ -902,19 +932,6 @@ export default function Tickets() {
             Select a pass, choose a date, and book directly from the dashboard.
           </p>
         </div>
-        {/* {offlineCount > 0 && (
-          <div className={styles.syncBanner}>
-            <span className={styles.syncText}>⚠️ {offlineCount} Unsynced Booking{offlineCount > 1 ? 's' : ''}</span>
-            <button
-              type="button"
-              onClick={handleSyncOffline}
-              disabled={isSyncing}
-              className={styles.syncButton}
-            >
-              {isSyncing ? "Syncing..." : "Sync Now"}
-            </button>
-          </div>
-        )} */}
         {message && <div className={styles.toast}>{message}</div>}
       </div>
 
@@ -1028,10 +1045,11 @@ export default function Tickets() {
                       <input
                         type="date"
                         id={`ride-date-${ride.id}`}
-                        className={styles.formInput}
-                        min={today}
-                        value={quantities.date || today}
-                        onChange={(e) => updateRideDate(ride.id, e.target.value)}
+                        className={`${styles.formInput} ${styles.formInputDisabled}`}
+                        value={today}
+                        readOnly
+                        disabled
+                        onChange={() => {}}
                       />
                     </div>
                     <div className={styles.rideTotal}>

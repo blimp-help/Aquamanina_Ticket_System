@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import styles from "./Sidebar.module.css";
-import { MdHome, MdConfirmationNumber } from "react-icons/md";
+import { MdHome, MdConfirmationNumber, MdAssessment } from "react-icons/md";
 
-export default function Sidebar({ activeTab = "Bookings", onNavigate = () => { } }) {
+export default function Sidebar({ activeTab = "tickets", onNavigate = () => { } }) {
   return (
     <>
       {/* Desktop Sidebar */}
@@ -29,6 +29,16 @@ export default function Sidebar({ activeTab = "Bookings", onNavigate = () => { }
               >
                 <span className={styles.navIcon}><MdConfirmationNumber size={20} /></span>
                 Tickets
+              </button>
+            </li>
+            <li className={styles.navItem}>
+              <button
+                type="button"
+                className={`${styles.navLink} ${activeTab === "reports" ? styles.active : ""}`}
+                onClick={() => onNavigate("reports")}
+              >
+                <span className={styles.navIcon}><MdAssessment size={20} /></span>
+                Reports
               </button>
             </li>
             <li className={styles.navItem}>
@@ -66,6 +76,16 @@ export default function Sidebar({ activeTab = "Bookings", onNavigate = () => { }
             >
               <span className={styles.navIcon}><MdConfirmationNumber size={20} /></span>
               Tickets
+            </button>
+          </li>
+          <li className={styles.navItem}>
+            <button
+              type="button"
+              className={`${styles.navLink} ${activeTab === "reports" ? styles.active : ""}`}
+              onClick={() => onNavigate("reports")}
+            >
+              <span className={styles.navIcon}><MdAssessment size={20} /></span>
+              Reports
             </button>
           </li>
           <li className={styles.navItem}>

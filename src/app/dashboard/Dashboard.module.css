@@ -1,12 +1,21 @@
 .dashboard {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
+  width: 100vw;
+  max-height: 100vh;
+  max-width: 100vw;
+  overflow: hidden;
   background-color: #f8fafc;
 }
 
 .main {
   flex: 1;
   margin-left: 280px;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  padding: 1.25rem 1.75rem;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   transition: margin-left 0.3s ease;
@@ -20,6 +29,7 @@
   align-items: center;
   gap: 1rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
 }
 
 .pageTitle {
@@ -30,9 +40,19 @@
 }
 
 @media (max-width: 768px) {
+  .dashboard {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
   .main {
     margin-left: 0;
-    padding-top: 56px; /* Prevent overlap with fixed mobile nav */
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    padding: 1rem;
+    padding-top: 64px;
   }
 
   .header {
