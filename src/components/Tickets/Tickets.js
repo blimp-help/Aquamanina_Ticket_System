@@ -57,12 +57,12 @@ const printReceipt = (ticket) => {
   if (!printWindow) return;
 
   // Calculate GST details:
-  // Adult Base rate = 424 (Total 500 including 18% GST)
-  // Child Base rate = 339 (Total 400 including 18% GST)
-  const subtotal = ticket.cartItems.reduce((acc, item) => acc + (item.adults * 424) + (item.children * 339), 0);
-  const cgst = (subtotal * 0.09).toFixed(2);
-  const sgst = (subtotal * 0.09).toFixed(2);
-  const totalAmount = Math.round(subtotal + parseFloat(cgst) + parseFloat(sgst));
+  // Remove 18% GST from total collected so total is always exact (e.g., 3200 or 2500)
+  const totalAmount = ticket.totalAmount || ticket.amount || ticket.cartItems.reduce((acc, item) => acc + (item.adults * 500) + (item.children * 400), 0);
+  const subtotal = Math.round(totalAmount / 1.18);
+  const totalGst = totalAmount - subtotal;
+  const cgst = (totalGst / 2).toFixed(2);
+  const sgst = (totalGst / 2).toFixed(2);
 
   const d = new Date(ticket.bookingDate || new Date());
   const weekday = d.toLocaleDateString('en-GB', { weekday: 'long' });

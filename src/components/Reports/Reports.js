@@ -138,7 +138,7 @@ export default function Reports({ onBack }) {
     let totalAdults = 0;
     let totalChildren = 0;
     let totalQty = 0;
-    let subTotal = 0;
+    let grandTotalCollected = 0;
 
     items.forEach((item) => {
       const a = item.adults || 0;
@@ -149,26 +149,41 @@ export default function Reports({ onBack }) {
       totalChildren += c;
       totalQty += (a + c) > 0 ? (a + c) : q;
 
-      const itemSubTotal = (a * 424) + (c * 339);
-      if (itemSubTotal > 0) {
-        subTotal += itemSubTotal;
+      // GST-inclusive prices
+      const ADULT_INCLUSIVE = 500;
+      const CHILD_INCLUSIVE = 400;
+
+      const totalInclusive = (a * ADULT_INCLUSIVE) + (c * CHILD_INCLUSIVE);
+      if (totalInclusive > 0) {
+        grandTotalCollected += totalInclusive;
       } else {
-        const rate = item.price || 424;
-        subTotal += q * rate;
+        const rateInclusive = item.price || ADULT_INCLUSIVE;
+        grandTotalCollected += (q * rateInclusive);
       }
     });
 
-    if (totalQty === 0) totalQty = 1;
+    if (grandTotalCollected === 0 && rec.amount) {
+      grandTotalCollected = rec.amount;
+    }
 
-    const sgst = parseFloat((subTotal * 0.09).toFixed(2));
-    const cgst = parseFloat((subTotal * 0.09).toFixed(2));
-    const totalAmt = Math.round(subTotal + sgst + cgst);
+    const effectiveTotalQty = totalQty === 0 ? 1 : totalQty;
+
+    // Remove 18% GST from total collected:
+    // subTotal = round(grandTotalCollected / 1.18)
+    // totalGst = grandTotalCollected - subTotal
+    // SGST = totalGst / 2, CGST = totalGst / 2
+    // totalAmt = grandTotalCollected ALWAYS! (e.g. 3200 or 2500)
+    const subTotal = Math.round(grandTotalCollected / 1.18);
+    const totalGst = grandTotalCollected - subTotal;
+    const sgst = parseFloat((totalGst / 2).toFixed(2));
+    const cgst = parseFloat((totalGst / 2).toFixed(2));
+    const totalAmt = grandTotalCollected;
 
     reportRows.push({
       bookingId: rec.bookingId,
       adults: totalAdults,
       children: totalChildren,
-      qty: totalQty,
+      qty: effectiveTotalQty,
       subTotal,
       sgst,
       cgst,
