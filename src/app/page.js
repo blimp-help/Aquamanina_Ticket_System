@@ -25,8 +25,7 @@ export default function Home() {
       console.error("Error performing dist version localStorage check:", e);
     }
 
-    // 2. Prevent browser Back button from exiting to login or previous history view
-    // NOTE: We use a flag to avoid blocking browser-internal UI like the date picker calendar
+    // 2. Prevent browser Back button from exiting
     if (typeof window !== "undefined") {
       let isHandlingPop = false;
 
@@ -37,7 +36,6 @@ export default function Home() {
         isHandlingPop = true;
         window.history.pushState(null, "", window.location.href);
         setActiveTab("tickets");
-        // Reset flag after a short delay to allow future pops to be caught
         setTimeout(() => { isHandlingPop = false; }, 100);
       };
 

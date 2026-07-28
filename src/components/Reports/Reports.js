@@ -80,7 +80,23 @@ export default function Reports({ onBack }) {
       console.error("Error reading/cleaning local sales history:", e);
     }
 
-    // 2. Fetch server sales if online
+    // 2. Fetch disk sales history from backend (/sales-history)
+    try {
+      const diskRes = await fetch(getApiUrl("/sales-history"));
+      if (diskRes.ok) {
+        const diskData = await diskRes.json();
+        const diskSales = Array.isArray(diskData.salesHistory) ? diskData.salesHistory : [];
+        diskSales.forEach((ds) => {
+          if (!records.some((r) => r.bookingId === ds.bookingId)) {
+            records.push(ds);
+          }
+        });
+      }
+    } catch (e) {
+      // Backend offline
+    }
+
+    // 3. Fetch server database sales if online
     try {
       const res = await fetch(getApiUrl("/bookings/park-bookings-all"));
       if (res.ok) {

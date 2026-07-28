@@ -239,6 +239,11 @@ const printReceipt = (ticket) => {
             <span class="value">${ticket.bookingId}</span>
           </div>
 
+          <div class="row">
+            <span class="label">Operator</span>
+            <span class="value">${ticket.operator || "Counter Staff"}</span>
+          </div>
+
           <div class="divider"></div>
 
           <div class="section-title">Ticket Summary</div>
@@ -453,24 +458,35 @@ export default function Tickets() {
       }
 
       // Always save booking to local sales history for offline reporting
+      const salesRecord = {
+        bookingId: bookingId,
+        operator: "Counter Staff",
+        customer: {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+        },
+        cartItems: cartItems,
+        amount: totalAmount,
+        createdAt: new Date().toISOString()
+      };
+
       try {
         const salesHistory = JSON.parse(localStorage.getItem("aquamarina_sales_history") || "[]");
-        const salesRecord = {
-          bookingId: bookingId,
-          customer: {
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-          },
-          cartItems: cartItems,
-          amount: totalAmount,
-          createdAt: new Date().toISOString()
-        };
         salesHistory.push(salesRecord);
         localStorage.setItem("aquamarina_sales_history", JSON.stringify(salesHistory));
       } catch (e) {
         console.error("Error saving to sales history:", e);
       }
+
+      // Save offline ticket to disk file (dist/data/sales_history.json)
+      try {
+        fetch(getApiUrl("/save-offline-ticket"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(salesRecord)
+        }).catch(() => {});
+      } catch (e) {}
 
       if (isOfflineMode) {
         const offlineBookings = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
@@ -481,6 +497,7 @@ export default function Tickets() {
             phone: formData.phone,
           },
           bookingId: bookingId,
+          operator: "Counter Staff",
           cartItems,
           amount: totalAmount,
           createdAt: new Date().toISOString()
@@ -493,6 +510,7 @@ export default function Tickets() {
 
         printReceipt({
           bookingId: newOfflineBooking.bookingId,
+          operator: "Counter Staff",
           customer: newOfflineBooking.form,
           cartItems: newOfflineBooking.cartItems,
           totalAmount: newOfflineBooking.amount,
@@ -506,6 +524,7 @@ export default function Tickets() {
 
         printReceipt({
           bookingId: bookingId,
+          operator: "Counter Staff",
           customer: {
             name: formData.name,
             email: formData.email,
