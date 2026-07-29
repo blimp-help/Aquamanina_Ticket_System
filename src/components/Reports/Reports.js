@@ -398,9 +398,9 @@ export default function Reports({ onBack }) {
           <button type="button" className={styles.btnSecondary} onClick={loadReportsData}>
             <MdRefresh size={18} /> Refresh
           </button>
-          {/* <button type="button" className={styles.btnSecondary} onClick={handleDownloadCSV}>
+          <button type="button" className={styles.btnSecondary} onClick={handleDownloadCSV}>
             <MdDownload size={18} /> Download CSV
-          </button> */}
+          </button>
           <button type="button" className={styles.btnPrimary} onClick={handleDownloadPDF}>
             <MdPictureAsPdf size={18} /> Download PDF
           </button>
