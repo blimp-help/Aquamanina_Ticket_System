@@ -6,9 +6,20 @@ import { MdDownload, MdFilterList, MdCalendarToday, MdRefresh, MdArrowBack, MdPi
 import { getApiUrl } from "../../utils/api";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import moment from "moment-timezone";
+
+const TIMEZONE = "Asia/Kolkata";
+
+const getTodayStr = () => moment().tz(TIMEZONE).format("YYYY-MM-DD");
+
+const isFutureDate = (dateStr) => {
+  if (!dateStr) return false;
+  const today = getTodayStr();
+  return moment(dateStr).tz(TIMEZONE).isAfter(moment(today).tz(TIMEZONE), "day");
+};
 
 export default function Reports({ onBack }) {
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = getTodayStr();
 
   const [preset, setPreset] = useState("daily"); // "daily" | "weekly" | "monthly" | "custom"
   const [dateFrom, setDateFrom] = useState(todayStr);
@@ -20,21 +31,53 @@ export default function Reports({ onBack }) {
   // Apply date presets
   const handlePresetChange = (type) => {
     setPreset(type);
-    const now = new Date();
-    const today = now.toISOString().split("T")[0];
+    const today = getTodayStr();
 
     if (type === "daily") {
       setDateFrom(today);
       setDateTo(today);
     } else if (type === "weekly") {
-      const d = new Date(now);
-      d.setDate(d.getDate() - 6);
-      setDateFrom(d.toISOString().split("T")[0]);
+      const pastWeek = moment().tz(TIMEZONE).subtract(6, "days").format("YYYY-MM-DD");
+      setDateFrom(pastWeek);
       setDateTo(today);
     } else if (type === "monthly") {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
+      const firstDay = moment().tz(TIMEZONE).startOf("month").format("YYYY-MM-DD");
       setDateFrom(firstDay);
       setDateTo(today);
+    }
+  };
+
+  const handleDateFromChange = (e) => {
+    let val = e.target.value;
+    const today = getTodayStr();
+
+    if (!val || isFutureDate(val)) {
+      val = today;
+      e.target.value = today;
+    }
+
+    setPreset("custom");
+    setDateFrom(val);
+
+    if (dateTo && moment(val).tz(TIMEZONE).isAfter(moment(dateTo).tz(TIMEZONE), "day")) {
+      setDateTo(val);
+    }
+  };
+
+  const handleDateToChange = (e) => {
+    let val = e.target.value;
+    const today = getTodayStr();
+
+    if (!val || isFutureDate(val)) {
+      val = today;
+      e.target.value = today;
+    }
+
+    setPreset("custom");
+    setDateTo(val);
+
+    if (dateFrom && moment(val).tz(TIMEZONE).isBefore(moment(dateFrom).tz(TIMEZONE), "day")) {
+      setDateFrom(val);
     }
   };
 
@@ -441,12 +484,8 @@ export default function Reports({ onBack }) {
               type="date"
               value={dateFrom}
               max={todayStr}
-              onChange={(e) => {
-                const val = e.target.value;
-                if (val && val > todayStr) return;
-                setPreset("custom");
-                setDateFrom(val);
-              }}
+              onChange={handleDateFromChange}
+              onInput={handleDateFromChange}
               className={styles.dateInput}
             />
           </div>
@@ -457,12 +496,8 @@ export default function Reports({ onBack }) {
               type="date"
               value={dateTo}
               max={todayStr}
-              onChange={(e) => {
-                const val = e.target.value;
-                if (val && val > todayStr) return;
-                setPreset("custom");
-                setDateTo(val);
-              }}
+              onChange={handleDateToChange}
+              onInput={handleDateToChange}
               className={styles.dateInput}
             />
           </div>
