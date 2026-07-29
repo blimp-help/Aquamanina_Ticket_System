@@ -440,9 +440,12 @@ export default function Reports({ onBack }) {
             <input
               type="date"
               value={dateFrom}
+              max={todayStr}
               onChange={(e) => {
+                const val = e.target.value;
+                if (val && val > todayStr) return;
                 setPreset("custom");
-                setDateFrom(e.target.value);
+                setDateFrom(val);
               }}
               className={styles.dateInput}
             />
@@ -453,9 +456,12 @@ export default function Reports({ onBack }) {
             <input
               type="date"
               value={dateTo}
+              max={todayStr}
               onChange={(e) => {
+                const val = e.target.value;
+                if (val && val > todayStr) return;
                 setPreset("custom");
-                setDateTo(e.target.value);
+                setDateTo(val);
               }}
               className={styles.dateInput}
             />
