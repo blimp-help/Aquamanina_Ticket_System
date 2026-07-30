@@ -96,13 +96,13 @@ export default function Reports({ onBack }) {
         }
       }
 
-      // 2. Filter out old 'OFF-' booking IDs from sales history
+      // 2. Filter out old 'OFF-' or test booking IDs from sales history
       const localSales = JSON.parse(localStorage.getItem("aquamarina_sales_history") || "[]");
-      const cleanSales = localSales.filter((r) => r.bookingId && !r.bookingId.toString().startsWith("OFF-"));
+      const cleanSales = localSales.filter((r) => r.bookingId && !r.bookingId.toString().startsWith("OFF-") && !r.bookingId.toString().includes("TEST"));
       localStorage.setItem("aquamarina_sales_history", JSON.stringify(cleanSales));
 
       const localOffline = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
-      const cleanOffline = localOffline.filter((r) => r.bookingId && !r.bookingId.toString().startsWith("OFF-"));
+      const cleanOffline = localOffline.filter((r) => r.bookingId && !r.bookingId.toString().startsWith("OFF-") && !r.bookingId.toString().includes("TEST"));
       localStorage.setItem("offline_bookings", JSON.stringify(cleanOffline));
 
       // Combine clean local records

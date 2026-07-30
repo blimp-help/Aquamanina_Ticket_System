@@ -239,11 +239,6 @@ const printReceipt = (ticket) => {
             <span class="value">${ticket.bookingId}</span>
           </div>
 
-          <div class="row">
-            <span class="label">Operator</span>
-            <span class="value">${ticket.operator || "Counter Staff"}</span>
-          </div>
-
           <div class="divider"></div>
 
           <div class="section-title">Ticket Summary</div>
@@ -307,7 +302,13 @@ const printReceipt = (ticket) => {
 
       <script>
         window.onload = function() {
-          window.print();
+          window.onafterprint = function() {
+            window.close();
+          };
+          setTimeout(function() {
+            window.print();
+            window.close();
+          }, 150);
         };
       </script>
 
