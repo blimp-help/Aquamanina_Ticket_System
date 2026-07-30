@@ -348,16 +348,22 @@ export default function Reports({ onBack }) {
   // Export Non-Editable PDF Report
   const handleDownloadPDF = () => {
     const doc = new jsPDF({ orientation: "landscape" });
+    const pageWidth = doc.internal.pageSize.getWidth();
 
-    // Document Header Title & Metadata
+    // Document Header Title & Subtitle (Centered)
     doc.setFontSize(16);
     doc.setTextColor(37, 99, 235); // Royal Blue #2563eb
-    doc.text("AQUA MARINA - OFFICIAL SALES REPORT", 14, 16);
+    doc.text("AQUA MARINA - OFFICIAL SALES REPORT", pageWidth / 2, 14, { align: "center" });
 
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text("Park & Water Resort, Hooghly", pageWidth / 2, 20, { align: "center" });
+
+    // Date Range (Left) & Generated On (Right) on same line
     doc.setFontSize(9);
     doc.setTextColor(100, 116, 139);
-    doc.text(`Park & Water Resort, Hooghly | Date Range: ${dateFrom} to ${dateTo}`, 14, 22);
-    doc.text(`Generated On: ${new Date().toLocaleString("en-GB")} | Non-Editable Audit Copy`, 14, 27);
+    doc.text(`Date Range: ${dateFrom} to ${dateTo}`, 14, 26);
+    doc.text(`Generated On: ${new Date().toLocaleString("en-GB")}`, pageWidth - 14, 26, { align: "right" });
 
     // Table Data Formatting
     const headers = [
