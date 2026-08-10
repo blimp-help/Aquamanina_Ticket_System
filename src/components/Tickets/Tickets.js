@@ -96,6 +96,7 @@ const printReceipt = (ticket) => {
           font-family: 'Segoe UI', Roboto, Arial, sans-serif;
           background: #fff;
           color: #111;
+          font-weight: 600;
         }
 
         .receipt {
@@ -185,10 +186,10 @@ const printReceipt = (ticket) => {
         }
 
         .conditions {
-          font-size: 9px;
+          font-size: 11px;
           color: #444;
           margin-top: 6px;
-          line-height: 1.3;
+          line-height: 1.5;
         }
 
         @media print {
@@ -198,8 +199,10 @@ const printReceipt = (ticket) => {
 
           .receipt {
             box-shadow: none;
-            margin: 0 auto; /* Centered on the custom paper size */
+            margin: 0 auto; /* Shift to the right to clear sprocket holes / left edge */
             padding: 45px 6px 6px 6px;
+            overflow: visible !important;
+            height: auto !important;
           }
         }
       </style>
@@ -212,7 +215,7 @@ const printReceipt = (ticket) => {
         <!-- Hologram -->
         <div class="hologram">
           <img
-            src="./Aquamarina.png"
+            src="/Aquamarina.png"
             alt="Hologram"
           />
         </div>
@@ -302,13 +305,9 @@ const printReceipt = (ticket) => {
 
       <script>
         window.onload = function() {
-          window.onafterprint = function() {
-            window.close();
-          };
           setTimeout(function() {
             window.print();
-            window.close();
-          }, 150);
+          }, 300);
         };
       </script>
 
@@ -486,8 +485,8 @@ export default function Tickets() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(salesRecord)
-        }).catch(() => {});
-      } catch (e) {}
+        }).catch(() => { });
+      } catch (e) { }
 
       if (isOfflineMode) {
         const offlineBookings = JSON.parse(localStorage.getItem("offline_bookings") || "[]");
@@ -627,12 +626,13 @@ export default function Tickets() {
           font-family: 'Segoe UI', Roboto, Arial, sans-serif;
           background: #fff;
           color: #111;
+          font-weight: 600;
         }
 
         .receipt {
-          width: 340px;
+          width: 100%;
           max-width: 100%;
-          padding: 35px 12px 12px 12px; /* Push top content down to avoid printing off the top edge of the paper */
+          padding: 0px 12px; /* Push top content down to avoid printing off the top edge of the paper */
           margin: 0 auto;
           position: relative;
           overflow: hidden;
@@ -1069,7 +1069,7 @@ export default function Tickets() {
                         value={today}
                         readOnly
                         disabled
-                        onChange={() => {}}
+                        onChange={() => { }}
                       />
                     </div>
                     <div className={styles.rideTotal}>
