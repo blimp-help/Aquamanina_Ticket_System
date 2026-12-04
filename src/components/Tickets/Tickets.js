@@ -4,15 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./Tickets.module.css";
 import { MdCalendarToday, MdAdd, MdRemove, MdKeyboardArrowDown, MdClose, MdPrint } from "react-icons/md";
 import { getApiUrl } from "../../utils/api";
+import { DEFAULT_PRICING } from "../../utils/pricing";
 
-const rides = [
+const BASE_RIDES = [
   {
     id: 1,
     type: "park",
     subtype: "single",
     title: "Single Day Pass",
-    adultPrice: 300,
-    childPrice: 200,
     image: "/passimage.webp",
     description: "Individual entry for adults & children.",
   },
@@ -50,15 +49,19 @@ const formatDate = (date) => {
 //   }
 // };
 
-const printReceipt = (ticket) => {
+const printReceipt = (ticket, pricing = DEFAULT_PRICING) => {
   if (!ticket) return;
 
   const printWindow = window.open("", "_blank");
   if (!printWindow) return;
 
+  const fallbackAdultPrice = pricing?.adultPrice ?? DEFAULT_PRICING.adultPrice;
+  const fallbackChildPrice = pricing?.childPrice ?? DEFAULT_PRICING.childPrice;
+  const entryFeePrice = ticket.cartItems?.[0]?.price ?? fallbackAdultPrice;
+
   // Calculate GST details:
   // Remove 18% GST from total collected so total is always exact (e.g., 3200 or 2500)
-  const totalAmount = ticket.totalAmount || ticket.amount || ticket.cartItems.reduce((acc, item) => acc + (item.adults * 300) + (item.children * 200), 0);
+  const totalAmount = ticket.totalAmount || ticket.amount || ticket.cartItems.reduce((acc, item) => acc + (item.adults * (item.price ?? fallbackAdultPrice)) + (item.children * (item.childPrice ?? fallbackChildPrice)), 0);
   const subtotal = Math.round(totalAmount / 1.18);
   const totalGst = totalAmount - subtotal;
   const cgst = (totalGst / 2).toFixed(2);
@@ -232,7 +235,7 @@ const printReceipt = (ticket) => {
           <div class="divider"></div>
 
           <p style="font-size: 10px; margin: 4px 0; text-align: center; font-weight: bold;">
-            Entry fee Rs.300 per head inclusive of all water rides
+            Entry fee Rs.${entryFeePrice} per head inclusive of all water rides
           </p>
 
           <div class="divider"></div>
@@ -249,13 +252,13 @@ const printReceipt = (ticket) => {
             ${item.adults > 0 ? `
               <div class="item-row">
                 <span>Adults (QTY: ${item.adults})</span>
-                <span>Rate: INR. ${Math.round((item.price || 300) / 1.18)}</span>
+                <span>Rate: INR. ${Math.round((item.price ?? fallbackAdultPrice) / 1.18)}</span>
               </div>
             ` : ''}
             ${item.children > 0 ? `
               <div class="item-row">
                 <span>Children (QTY: ${item.children})</span>
-                <span>Rate: INR. ${Math.round((item.childPrice || 200) / 1.18)}</span>
+                <span>Rate: INR. ${Math.round((item.childPrice ?? fallbackChildPrice) / 1.18)}</span>
               </div>
             ` : ''}
           `).join('')}
@@ -319,7 +322,12 @@ const printReceipt = (ticket) => {
   printWindow.document.close();
 };
 
-export default function Tickets() {
+export default function Tickets({ pricing = DEFAULT_PRICING }) {
+  const rides = BASE_RIDES.map((ride) => ({
+    ...ride,
+    adultPrice: pricing?.adultPrice ?? DEFAULT_PRICING.adultPrice,
+    childPrice: pricing?.childPrice ?? DEFAULT_PRICING.childPrice,
+  }));
   const today = new Date().toISOString().split("T")[0];
   const [loading, setLoading] = useState(false);
   const [bookings, setBookings] = useState([]);
@@ -515,7 +523,7 @@ export default function Tickets() {
           cartItems: newOfflineBooking.cartItems,
           totalAmount: newOfflineBooking.amount,
           bookingDate: newOfflineBooking.createdAt,
-        });
+        }, pricing);
       } else {
         if (bookingData) {
           setBookings((prev) => [bookingData, ...prev]);
@@ -533,7 +541,7 @@ export default function Tickets() {
           cartItems: cartItems,
           totalAmount: totalAmount,
           bookingDate: new Date().toISOString(),
-        });
+        }, pricing);
       }
 
       setFormData({

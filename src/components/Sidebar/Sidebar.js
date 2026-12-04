@@ -2,9 +2,30 @@
 
 import Image from "next/image";
 import styles from "./Sidebar.module.css";
-import { MdHome, MdConfirmationNumber, MdAssessment } from "react-icons/md";
+import { MdHome, MdConfirmationNumber, MdAssessment, MdCurrencyRupee } from "react-icons/md";
+
+const NAV_ITEMS = [
+  { id: "tickets", label: "Tickets", Icon: MdConfirmationNumber },
+  { id: "pricing", label: "Pricing", Icon: MdCurrencyRupee },
+  { id: "reports", label: "Reports", Icon: MdAssessment },
+  { id: "Bookings", label: "Bookings", Icon: MdHome },
+];
 
 export default function Sidebar({ activeTab = "tickets", onNavigate = () => { } }) {
+  const renderNavItems = () =>
+    NAV_ITEMS.map(({ id, label, Icon }) => (
+      <li key={id} className={styles.navItem}>
+        <button
+          type="button"
+          className={`${styles.navLink} ${activeTab === id ? styles.active : ""}`}
+          onClick={() => onNavigate(id)}
+        >
+          <span className={styles.navIcon}><Icon size={20} /></span>
+          {label}
+        </button>
+      </li>
+    ));
+
   return (
     <>
       {/* Desktop Sidebar */}
@@ -21,36 +42,7 @@ export default function Sidebar({ activeTab = "tickets", onNavigate = () => { } 
         </div>
         <nav className={styles.sidebarNav}>
           <ul className={styles.navList}>
-            <li className={styles.navItem}>
-              <button
-                type="button"
-                className={`${styles.navLink} ${activeTab === "tickets" ? styles.active : ""}`}
-                onClick={() => onNavigate("tickets")}
-              >
-                <span className={styles.navIcon}><MdConfirmationNumber size={20} /></span>
-                Tickets
-              </button>
-            </li>
-            <li className={styles.navItem}>
-              <button
-                type="button"
-                className={`${styles.navLink} ${activeTab === "reports" ? styles.active : ""}`}
-                onClick={() => onNavigate("reports")}
-              >
-                <span className={styles.navIcon}><MdAssessment size={20} /></span>
-                Reports
-              </button>
-            </li>
-            <li className={styles.navItem}>
-              <button
-                type="button"
-                className={`${styles.navLink} ${activeTab === "Bookings" ? styles.active : ""}`}
-                onClick={() => onNavigate("Bookings")}
-              >
-                <span className={styles.navIcon}><MdHome size={20} /></span>
-                Bookings
-              </button>
-            </li>
+            {renderNavItems()}
           </ul>
         </nav>
       </aside>
@@ -68,36 +60,7 @@ export default function Sidebar({ activeTab = "tickets", onNavigate = () => { } 
           <span className={styles.sidebarTitle}>Dashboard</span>
         </div>
         <ul className={styles.mobileNavList}>
-          <li className={styles.navItem}>
-            <button
-              type="button"
-              className={`${styles.navLink} ${activeTab === "tickets" ? styles.active : ""}`}
-              onClick={() => onNavigate("tickets")}
-            >
-              <span className={styles.navIcon}><MdConfirmationNumber size={20} /></span>
-              Tickets
-            </button>
-          </li>
-          <li className={styles.navItem}>
-            <button
-              type="button"
-              className={`${styles.navLink} ${activeTab === "reports" ? styles.active : ""}`}
-              onClick={() => onNavigate("reports")}
-            >
-              <span className={styles.navIcon}><MdAssessment size={20} /></span>
-              Reports
-            </button>
-          </li>
-          <li className={styles.navItem}>
-            <button
-              type="button"
-              className={`${styles.navLink} ${activeTab === "Bookings" ? styles.active : ""}`}
-              onClick={() => onNavigate("Bookings")}
-            >
-              <span className={styles.navIcon}><MdHome size={20} /></span>
-              Bookings
-            </button>
-          </li>
+          {renderNavItems()}
         </ul>
       </nav>
     </>

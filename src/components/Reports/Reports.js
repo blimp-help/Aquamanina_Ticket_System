@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import styles from "./Reports.module.css";
 import { MdDownload, MdFilterList, MdCalendarToday, MdRefresh, MdArrowBack, MdPictureAsPdf } from "react-icons/md";
 import { getApiUrl } from "../../utils/api";
+import { DEFAULT_PRICING } from "../../utils/pricing";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import moment from "moment-timezone";
@@ -18,7 +19,7 @@ const isFutureDate = (dateStr) => {
   return moment(dateStr).tz(TIMEZONE).isAfter(moment(today).tz(TIMEZONE), "day");
 };
 
-export default function Reports({ onBack }) {
+export default function Reports({ onBack, pricing = DEFAULT_PRICING }) {
   const todayStr = getTodayStr();
 
   const [preset, setPreset] = useState("daily"); // "daily" | "weekly" | "monthly" | "custom"
@@ -208,16 +209,23 @@ export default function Reports({ onBack }) {
       totalChildren += c;
       totalQty += (a + c) > 0 ? (a + c) : q;
 
-      // // GST-inclusive prices
-      const ADULT_INCLUSIVE = 300;
-      const CHILD_INCLUSIVE = 200;
+      // GST-inclusive prices (prefer the price recorded on the ticket item, fallback to active pricing)
+      const fallbackAdult = pricing?.adultPrice ?? DEFAULT_PRICING.adultPrice;
+      const fallbackChild = pricing?.childPrice ?? DEFAULT_PRICING.childPrice;
+      const ADULT_INCLUSIVE =
+        item.price !== undefined && item.price !== null && Number.isFinite(Number(item.price))
+          ? Number(item.price)
+          : fallbackAdult;
+      const CHILD_INCLUSIVE =
+        item.childPrice !== undefined && item.childPrice !== null && Number.isFinite(Number(item.childPrice))
+          ? Number(item.childPrice)
+          : fallbackChild;
 
       const totalInclusive = (a * ADULT_INCLUSIVE) + (c * CHILD_INCLUSIVE);
       if (totalInclusive > 0) {
         grandTotalCollected += totalInclusive;
       } else {
-        const rateInclusive = item.price || ADULT_INCLUSIVE;
-        grandTotalCollected += (q * rateInclusive);
+        grandTotalCollected += (q * ADULT_INCLUSIVE);
       }
     });
 
