@@ -11,8 +11,8 @@ const rides = [
     type: "park",
     subtype: "single",
     title: "Single Day Pass",
-    adultPrice: 500,
-    childPrice: 400,
+    adultPrice: 300,
+    childPrice: 200,
     image: "/passimage.webp",
     description: "Individual entry for adults & children.",
   },
@@ -58,7 +58,7 @@ const printReceipt = (ticket) => {
 
   // Calculate GST details:
   // Remove 18% GST from total collected so total is always exact (e.g., 3200 or 2500)
-  const totalAmount = ticket.totalAmount || ticket.amount || ticket.cartItems.reduce((acc, item) => acc + (item.adults * 500) + (item.children * 400), 0);
+  const totalAmount = ticket.totalAmount || ticket.amount || ticket.cartItems.reduce((acc, item) => acc + (item.adults * 300) + (item.children * 200), 0);
   const subtotal = Math.round(totalAmount / 1.18);
   const totalGst = totalAmount - subtotal;
   const cgst = (totalGst / 2).toFixed(2);
@@ -232,7 +232,7 @@ const printReceipt = (ticket) => {
           <div class="divider"></div>
 
           <p style="font-size: 10px; margin: 4px 0; text-align: center; font-weight: bold;">
-            Entry fee Rs.500 per head inclusive of all water rides
+            Entry fee Rs.300 per head inclusive of all water rides
           </p>
 
           <div class="divider"></div>
@@ -249,13 +249,13 @@ const printReceipt = (ticket) => {
             ${item.adults > 0 ? `
               <div class="item-row">
                 <span>Adults (QTY: ${item.adults})</span>
-                <span>Rate: INR. 424</span>
+                <span>Rate: INR. ${Math.round((item.price || 300) / 1.18)}</span>
               </div>
             ` : ''}
             ${item.children > 0 ? `
               <div class="item-row">
                 <span>Children (QTY: ${item.children})</span>
-                <span>Rate: INR. 339</span>
+                <span>Rate: INR. ${Math.round((item.childPrice || 200) / 1.18)}</span>
               </div>
             ` : ''}
           `).join('')}

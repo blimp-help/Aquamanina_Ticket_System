@@ -208,9 +208,9 @@ export default function Reports({ onBack }) {
       totalChildren += c;
       totalQty += (a + c) > 0 ? (a + c) : q;
 
-      // GST-inclusive prices
-      const ADULT_INCLUSIVE = 500;
-      const CHILD_INCLUSIVE = 400;
+      // // GST-inclusive prices
+      const ADULT_INCLUSIVE = 300;
+      const CHILD_INCLUSIVE = 200;
 
       const totalInclusive = (a * ADULT_INCLUSIVE) + (c * CHILD_INCLUSIVE);
       if (totalInclusive > 0) {
@@ -255,31 +255,31 @@ export default function Reports({ onBack }) {
   // Apply Rate Wise grouping if enabled
   const finalDisplayRows = rateWise
     ? Object.values(
-        reportRows.reduce((acc, row) => {
-          const key = `${row.ticketDate}`;
-          if (!acc[key]) {
-            acc[key] = {
-              bookingId: "DAILY TOTAL",
-              adults: 0,
-              children: 0,
-              qty: 0,
-              subTotal: 0,
-              sgst: 0,
-              cgst: 0,
-              totalAmount: 0,
-              ticketDate: row.ticketDate
-            };
-          }
-          acc[key].adults += row.adults;
-          acc[key].children += row.children;
-          acc[key].qty += row.qty;
-          acc[key].subTotal += row.subTotal;
-          acc[key].sgst += row.sgst;
-          acc[key].cgst += row.cgst;
-          acc[key].totalAmount += row.totalAmount;
-          return acc;
-        }, {})
-      )
+      reportRows.reduce((acc, row) => {
+        const key = `${row.ticketDate}`;
+        if (!acc[key]) {
+          acc[key] = {
+            bookingId: "DAILY TOTAL",
+            adults: 0,
+            children: 0,
+            qty: 0,
+            subTotal: 0,
+            sgst: 0,
+            cgst: 0,
+            totalAmount: 0,
+            ticketDate: row.ticketDate
+          };
+        }
+        acc[key].adults += row.adults;
+        acc[key].children += row.children;
+        acc[key].qty += row.qty;
+        acc[key].subTotal += row.subTotal;
+        acc[key].sgst += row.sgst;
+        acc[key].cgst += row.cgst;
+        acc[key].totalAmount += row.totalAmount;
+        return acc;
+      }, {})
+    )
     : reportRows;
 
   // Summary Totals Calculations
@@ -334,7 +334,7 @@ export default function Reports({ onBack }) {
 
     const csvString = [headers.join(","), ...rows.map((e) => e.join(","))].join("\r\n");
     const blob = new Blob(["\uFEFF" + csvString], { type: "text/csv;charset=utf-8;" });
-    
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
